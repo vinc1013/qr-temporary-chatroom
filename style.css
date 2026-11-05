@@ -1,0 +1,200 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font-family: "Caveat", cursive;
+  background-color: rgb(200, 221, 241);
+}
+img {
+  width: 100%;
+  height: auto;
+  background-color: white;
+  border: 1px solid white;
+  border-radius: 20px;
+  padding: 60px;
+}
+
+.caveat {
+  font-family: "Caveat", cursive;
+  font-weight: 500;
+}
+.chiron-goround-tc {
+  font-family: "Chiron GoRound TC", sans-serif;
+  font-optical-sizing: auto;
+  font-weight: weight;
+  font-style: normal;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  text-align: center;
+  color: white;
+  border: 2px solid rgb(243, 243, 243);
+  box-shadow: 0, 0, 0, 0.5;
+  border-radius: 10px;
+  margin: 3px 2px;
+}
+nav {
+  display: flex;
+  align-items: center;
+}
+.iconoir-chat-lines {
+  margin: 4px;
+}
+.logo a {
+  display: flex;
+  gap: 5px;
+  font-size: 40px;
+  font-weight: bold;
+  padding: 10px;
+  text-decoration: none;
+  color: white;
+}
+.navbar a {
+  text-decoration: none;
+  color: white;
+  font-size: 15px;
+  font-weight: bold;
+  font-family: "Chiron GoRound TC", sans-serif;
+  padding-right: 15px;
+}
+.carousel {
+  width: 100%;
+  max-width: 500px;
+  margin: 20px;
+}
+.home {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: auto;
+}
+
+.carousel img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.carousel div {
+  display: none;
+}
+.carousel div:first-child {
+  display: block;
+}
+.content {
+  text-align: center;
+  position: relative;
+  width: 90%;
+  font-size: 20px;
+  font-family: "Chiron GoRound TC", sans-serif;
+  color: white;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  border-radius: 8px;
+  margin: 20px 20px 5px;
+}
+.content h2 {
+  font-size: 25px;
+}
+.bubble {
+  position: relative;
+  font-size: 80px;
+  color: rgb(156, 182, 206);
+}
+@keyframes bubble {
+  from {
+    opacity: 0;
+    transform: translateX(0);
+  }
+  to {
+    opacity: 0.5;
+    transform: translateX(50px);
+  }
+}
+.iconoir-bubble-income {
+  position: absolute;
+  opacity: 0;
+  left: -20px;
+  bottom: 10px;
+  animation-name: bubble;
+  animation-duration: 2s;
+  animation-timing-function: ease;
+  animation-direction: normal;
+  animation-fill-mode: forwards;
+}
+@keyframes bubbleOne {
+  from {
+    opacity: 0;
+    transform: translateX(0);
+  }
+  to {
+    opacity: 0.5;
+    transform: translateX(10px);
+  }
+}
+.iconoir-bubble-outcome {
+  position: absolute;
+  opacity: 0;
+  left: -5px;
+  top: 100px;
+  animation-name: bubbleOne;
+  animation-duration: 2s;
+  animation-timing-function: ease;
+  animation-direction: normal;
+  animation-fill-mode: forwards;
+}
+@keyframes bubbleTwo {
+  from {
+    opacity: 0;
+    transform: translateX(0);
+  }
+  to {
+    opacity: 0.5;
+    transform: translateX(-5px);
+  }
+}
+.iconoir-multi-bubble {
+  position: absolute;
+  opacity: 0;
+  right: 10px;
+  top: 50px;
+  animation-name: bubbleTwo;
+  animation-duration: 2s;
+  animation-direction: normal;
+  animation-fill-mode: forwards;
+}
+.text {
+  line-height: 1.5;
+  font-weight: bold;
+}
+.creat-btn {
+  font-size: 25px;
+  font-weight: bold;
+  background-color: black;
+  color: white;
+  border: 2px solid black;
+  border-radius: 30px;
+  padding: 10px 20px;
+}
+.creat-btn:active {
+  color: rgb(245, 187, 78);
+}
+footer {
+  margin: 0;
+  padding: 0 10px;
+}
+@media (min-width: 768px) {
+  .home {
+    flex-direction: row-reverse;
+    gap: 40px;
+  }
+  .content {
+    flex: 1;
+    min-width: 0;
+  }
+  .carousel {
+    flex: 1;
+    min-width: 0;
+  }
+}

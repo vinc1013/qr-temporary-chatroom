@@ -5,16 +5,32 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>QR Code-Chatroom</title>
     <link rel="stylesheet" href="/style.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/gh/iconoir-icons/iconoir@main/css/iconoir.css"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&family=Chiron+GoRound+TC:wght@200..900&display=swap"
+      rel="stylesheet"
+    />
   </head>
   <body>
     <header>
-      QR Chatroom
-      <nav>
-        <a href="#">首頁</a>
+      <h1 class="logo">
+        <nav class="logo">
+          <a href="home">
+            <i class="iconoir-chat-lines"></i>
+            QR Chatroom
+          </a>
+        </nav>
+      </h1>
+      <nav class="navbar">
         <a href="#">專案說明</a>
       </nav>
     </header>
-    <main class="home">
+    <main id="home" class="home">
       <section class="carousel">
         <div class="create">
           <img src="/pic/快速建立聊天室貼紙.png" alt="建立" />
@@ -26,15 +42,18 @@
           <img src="/pic/即時聊天限時使用貼紙.png" alt="限時" />
         </div>
       </section>
+
       <section class="content">
-        <h1>QR Code即時聊天室</h1>
-        <div>
+        <h2>QR Code即時聊天室</h2>
+        <div class="bubble"><i class="iconoir-bubble-income"></i></div>
+        <div class="bubble"><i class="iconoir-bubble-outcome"></i></div>
+        <div class="bubble"><i class="iconoir-multi-bubble"></i></div>
+        <div class="text">
           <p>
-            免註冊、免下載，快速建立即時聊天室，用QR Code邀請使用者即時聊天！
+            免註冊、免下載，快速建立即時聊天室，<br />用QR
+            Code邀請使用者即時聊天！
           </p>
-        </div>
-        <button>建立聊天室</button>
-        <div>
+          <button class="creat-btn">建立聊天室</button>
           <p>聊天室最多保留 60 分鐘</p>
         </div>
       </section>
