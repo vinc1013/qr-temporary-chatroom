@@ -1,0 +1,240 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background-color: rgb(232, 240, 246);
+}
+.caveat {
+  font-family: "Caveat", cursive;
+  font-weight: 500;
+}
+.chiron-goround-tc {
+  font-family: "Chiron GoRound TC", sans-serif;
+  font-optical-sizing: auto;
+  font-weight: weight;
+  font-style: normal;
+}
+header {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 70px;
+  color: white;
+  background-color: rgb(176, 209, 240);
+  box-shadow: 0 10px 20px rgb(120, 165, 208);
+}
+main {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+footer {
+  display: flex;
+  flex-direction: column;
+}
+.logo {
+  display: flex;
+  font-family: "Caveat", cursive;
+  margin: 0;
+  font-size: 20px;
+  font-width: bold;
+}
+.close-btn {
+  position: absolute;
+  right: 15px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: rgb(176, 209, 240);
+  border: none;
+  cursor: pointer;
+}
+.iconoir-xmark-circle-solid {
+  font-size: 30px;
+  color: white;
+}
+.iconoir-xmark-circle-solid:active {
+  color: rgb(245, 187, 78);
+}
+.chat-info {
+  position: relative;
+  z-index: 101;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: white;
+  font-size: 17px;
+  font-weight: 400;
+  font-family: "Chiron GoRound TC", sans-serif;
+  background-color: rgb(192, 217, 240);
+  border: 4px solid rgb(243, 243, 243);
+  margin: 20px;
+  padding: 0 25px 0 50px;
+  border-radius: 30px;
+}
+.online {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-right: 2px solid rgb(113, 164, 212);
+  padding-right: 36px;
+  margin-right: 12px;
+}
+.remaining-time {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.iconoir-community,
+.iconoir-hourglass {
+  font-size: 20px;
+}
+.messages {
+  display: flex;
+  flex-direction: column;
+  gap: 12x;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  font-family: "Chiron GoRound TC", sans-serif;
+}
+.message {
+  max-width: 80%;
+  min-width: 0;
+}
+.sender {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 5px 0;
+}
+.message.other .sender {
+  display: flex;
+  justify-content: left;
+  gap: 5px;
+}
+.message.self .sender {
+  display: flex;
+  justify-content: right;
+  gap: 5px;
+}
+.message-text {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 20px;
+  overflow-wrap: anywhere;
+  width: fit-content;
+  max-width: 100%;
+  white-space: normal;
+}
+.message.other {
+  align-self: flex-start;
+  padding-left: 10px;
+}
+.message.other .message-text {
+  color: black;
+  background-color: rgb(205, 215, 223);
+  width: auto;
+  padding: 10px 8px;
+}
+.message.self {
+  align-self: flex-end;
+  padding-right: 10px;
+}
+.message.self .message-text {
+  color: white;
+  background-color: rgb(122, 167, 210);
+  width: auto;
+  padding: 10px 8px;
+}
+
+.message-form {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  background-color: white;
+  height: 60px;
+  box-shadow: 0 5px 15px rgb(160, 181, 201);
+}
+
+.message-form input {
+  flex: 1;
+  background-color: rgb(232, 240, 246);
+  border: 1px solid rgb(183, 212, 234);
+  border-radius: 20px;
+  margin: 5px 0 5px 5px;
+  height: 36px;
+  text-align: start;
+  padding-left: 20px;
+}
+
+.message-form button {
+  color: white;
+  background-color: rgb(122, 167, 210);
+  border: none;
+  border-radius: 50%;
+  margin: 0 10px 0 0;
+  height: 30px;
+  cursor: pointer;
+}
+.iconoir-telegram {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 25px;
+}
+.visually {
+  display: none;
+}
+footer {
+  display: flex;
+  text-align: start;
+  justify-content: center;
+  margin: 10px 0;
+  padding-left: 10px;
+  font-family: "Chiron GoRound TC", sans-serif;
+  height: 20px;
+}
+.overlay {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  left: 0;
+  background-color: rgba(0, 0, 0, 0.8);
+  z-index: 100;
+}
+.tooltip {
+  position: fixed;
+  top: 200px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 102;
+  width: min(90%, 360px);
+  padding: 20px;
+  border-radius: 16px;
+  font-family: "Chiron GoRound TC", sans-serif;
+  background-color: rgba(251, 251, 251, 0.821);
+  color: black;
+}
+.actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: "Chiron GoRound TC", sans-serif;
+}
+.actions button {
+  background-color: rgb(235, 128, 89);
+  color: black;
+  font-family: "Chiron GoRound TC", sans-serif;
+  border-radius: 10px;
+  border: 2px solid rgb(227, 115, 74);
+}
