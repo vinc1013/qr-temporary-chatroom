@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Chat Room</title>
-    <link rel="stylesheet" href="/chat.css" />
+    <link rel="stylesheet" href="chat.css" />
     <link
       rel="stylesheet"
       href="https://cdn.jsdelivr.net/gh/iconoir-icons/iconoir@main/css/iconoir.css"
@@ -15,71 +15,72 @@
       href="https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&family=Chiron+GoRound+TC:wght@200..900&display=swap"
       rel="stylesheet"
     />
-    <script defer src="/app.js"></script>
+    <script defer src="chat.js"></script>
   </head>
   <body>
-    <header>
-      <div class="logo">
-        <h1>Chatroom</h1>
-        <button type="submit" class="close-btn" aria-label="關閉">
-          <i class="iconoir-xmark-circle-solid" aria-hidden="true"></i>
-        </button>
-      </div>
-    </header>
-    <main>
-      <section class="information">
-        <div class="chat-info">
-          <p class="online">
-            <i class="iconoir-community"></i>
-            3 人在線
-          </p>
-          <p class="remaining-time">
-            <i class="iconoir-hourglass"></i>
-            剩餘 59 : 30
-          </p>
-        </div>
-      </section>
-      <section class="messages">
-        <article class="message other">
-          <p class="sender">
-            <i class="iconoir-user"></i>
-            訪客 01
-          </p>
-          <p class="message-text">Hello!</p>
-        </article>
-
-        <article class="message self">
-          <p class="sender">
-            我
-            <i class="iconoir-user"></i>
-          </p>
-          <p class="message-text">
-            Lorem ipsum dolor sit amet consectetur adipisicing elit. Esse fugit
-            perspiciatis exercitationem laboriosam quidem necessitatibus
-            excepturi at neque eos? Odit labore quae reprehenderit itaque eos
-            saepe animi libero sint non.
-          </p>
-        </article>
-      </section>
-      <div>
-        <form class="message-form">
-          <label for="message" class="visually">輸入訊息</label>
-          <input
-            type="text"
-            id="message"
-            name="message"
-            placeholder="輸入訊息..."
-          />
-          <button type="submit" class="sub-btn" aria-label="傳送">
-            <i class="iconoir-telegram" aria-hidden="true"></i>
+    <div id="chat-container" hidden>
+      <header>
+        <div class="logo">
+          <h1>Chatroom</h1>
+          <button type="submit" class="close-btn" aria-label="關閉">
+            <i class="iconoir-xmark-circle-solid" aria-hidden="true"></i>
           </button>
-        </form>
-      </div>
-    </main>
-    <footer>
-      <p>&copy; 2026 QR Chatroom</p>
-    </footer>
-    <!-- <div class="overlay"></div>
+        </div>
+      </header>
+      <main>
+        <section class="information">
+          <div class="chat-info">
+            <p class="online">
+              <i class="iconoir-community"></i>
+              3 人在線
+            </p>
+            <p class="remaining-time">
+              <i class="iconoir-hourglass"></i>
+              剩餘 59 : 30
+            </p>
+          </div>
+        </section>
+        <section class="messages">
+          <article class="message other">
+            <p class="sender">
+              <i class="iconoir-user"></i>
+              訪客 01
+            </p>
+            <p class="message-text">Hello!</p>
+          </article>
+
+          <article class="message self">
+            <p class="sender">
+              我
+              <i class="iconoir-user"></i>
+            </p>
+            <p class="message-text">
+              Lorem ipsum dolor sit amet consectetur adipisicing elit. Esse
+              fugit perspiciatis exercitationem laboriosam quidem necessitatibus
+              excepturi at neque eos? Odit labore quae reprehenderit itaque eos
+              saepe animi libero sint non.
+            </p>
+          </article>
+        </section>
+        <div>
+          <form class="message-form">
+            <label for="message" class="visually">輸入訊息</label>
+            <input
+              type="text"
+              id="message"
+              name="message"
+              placeholder="輸入訊息..."
+            />
+            <button type="submit" class="sub-btn" aria-label="傳送">
+              <i class="iconoir-telegram" aria-hidden="true"></i>
+            </button>
+          </form>
+        </div>
+      </main>
+      <footer>
+        <p>&copy; 2026 QR Chatroom</p>
+      </footer>
+      <!-- <div class="overlay"></div>
     <div class="tooltip">
       <h2>聊天室狀態</h2>
       <p>這裡可以查看目前在線人數與剩餘時間。 聊天室最多保留 60 分鐘</p>
@@ -88,5 +89,11 @@
         <button type="button">下一步</button>
       </div>
     </div> -->
+    </div>
+    <section id="error-container" hidden>
+      <h2>無法進去聊天室</h2>
+      <p id="error-message"></p>
+      <a href="./index.html">返回首頁</a>
+    </section>
   </body>
 </html>
