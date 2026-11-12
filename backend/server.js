@@ -26,6 +26,27 @@ app.get("/health", (req, res) => {
   res.json({ status: "ok" });
 });
 
+app.get("/rooms/:roomId", (req, res) => {
+  const roomId = req.params.roomId;
+  const targetRoom = rooms.get(roomId);
+
+  if (!targetRoom) {
+    return res.status(404).json({
+      message: "找不到聊天室",
+    });
+  } else if (Date.now() >= targetRoom.expiresAt) {
+    return res.status(404).json({
+      message: "聊天室已過期",
+    });
+  } else if (targetRoom.state === "closed") {
+    return res.status(404).json({
+      message: "聊天室已關閉",
+    });
+  } else {
+    return res.status(200).json(targetRoom);
+  }
+});
+
 app.listen(PORT, () => {
   console.log(`伺服器已啟動：http://localhost:${PORT}`);
 });
