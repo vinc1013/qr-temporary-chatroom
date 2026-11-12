@@ -13,7 +13,6 @@ const errorMessage = document.querySelector("#error-message");
 async function checkRoom() {
   try {
     const response = await fetch(`http://localhost:3000/rooms/${roomId}`);
-    console.log("HTTP 狀態碼:", response.status);
     const data = await response.json();
     if (!response.ok) {
       errorMessage.textContent = data.message;
@@ -22,7 +21,6 @@ async function checkRoom() {
       return;
     }
     console.log("聊天室驗證成功:", data);
-    console.log("聊天室資料", data);
     chatContainer.hidden = false;
     errorContainer.hidden = true;
   } catch (error) {

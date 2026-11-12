@@ -23,8 +23,6 @@ app.post("/rooms", (req, res) => {
     state: "active",
   };
   rooms.set(room.roomId, room);
-  console.log("目前聊天室數量", rooms.size);
-
   res.status(201).json(room);
 });
 
