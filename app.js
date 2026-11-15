@@ -1,4 +1,27 @@
+const slides = document.querySelectorAll(".carousel > div");
+console.log(slides);
+
 const createBtn = document.querySelector(".creat-btn");
+
+let currentIndex = 0;
+
+function showSlides() {
+  slides.forEach((slide, index) => {
+    if (index === currentIndex) {
+      slide.style.opacity = "1";
+      slide.style.pointerEvents = "auto";
+    } else {
+      slide.style.opacity = "0";
+      slide.style.pointerEvents = "none";
+    }
+  });
+}
+showSlides();
+
+setInterval(() => {
+  currentIndex = (currentIndex + 1) % slides.length;
+  showSlides();
+}, 2500);
 
 if (createBtn) {
   createBtn.addEventListener("click", () => {

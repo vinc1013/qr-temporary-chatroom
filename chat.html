@@ -80,16 +80,19 @@
       <footer>
         <p>&copy; 2026 QR Chatroom</p>
       </footer>
-      <!-- <div class="overlay"></div>
-    <div class="tooltip">
-      <h2>聊天室狀態</h2>
-      <p>這裡可以查看目前在線人數與剩餘時間。 聊天室最多保留 60 分鐘</p>
-      <div class="actions">
-        <span>1 / 4</span>
-        <button type="button">下一步</button>
-      </div>
-    </div> -->
     </div>
+    <div class="overlay"></div>
+    <div class="tooltip">
+      <h2 id="tutorial-title">聊天室狀態</h2>
+      <p id="tutorial-description">
+        這裡可以查看目前在線人數與剩餘時間。 聊天室最多保留 60 分鐘
+      </p>
+      <div class="actions">
+        <span id="tutorial-progress">1 / 4</span>
+        <button id="tutorial-next" type="button">下一步</button>
+      </div>
+    </div>
+
     <section id="error-container" hidden>
       <h2>無法進去聊天室</h2>
       <p id="error-message"></p>

@@ -1,14 +1,103 @@
+const tutorialTitle = document.querySelector("#tutorial-title");
+const tutorialDescription = document.querySelector("#tutorial-description");
+const tutorialProgress = document.querySelector("#tutorial-progress");
+const tutorialNext = document.querySelector("#tutorial-next");
+const overlay = document.querySelector(".overlay");
+const tooltip = document.querySelector(".tooltip");
+const statusBar = document.querySelector(".chat-info");
+const messageForm = document.querySelector(".message-form");
+const selfMessage = document.querySelector(".message.self");
+const closeButton = document.querySelector(".close-btn");
+
 const form = document.querySelector(".message-form");
 const message = document.querySelector("#message");
 const messages = document.querySelector(".messages");
 const params = new URLSearchParams(window.location.search);
 const roomId = params.get("roomId");
-console.log("目前聊天室ID:", roomId);
 
 const chatMessages = [];
 const chatContainer = document.querySelector("#chat-container");
 const errorContainer = document.querySelector("#error-container");
 const errorMessage = document.querySelector("#error-message");
+
+const tutorials = [
+  {
+    title: "聊天室狀態",
+    description: "查看目前在線人數與剩餘時間。 聊天室最多保留 60 分鐘",
+  },
+  {
+    title: "傳送訊息",
+    description: "在下方輸入訊息，點擊傳用按鈕",
+  },
+  {
+    title: "收回訊息",
+    description: "長按自己發送的訊息，可以選擇收回",
+  },
+  {
+    title: "關閉聊天室",
+    description: "任何成員都可以選擇提前關閉聊天室",
+  },
+];
+
+let tutorialIndex = 0;
+
+const tutorialTargets = [statusBar, messageForm, selfMessage, closeButton];
+
+function highlightTutorial() {
+  tutorialTargets.forEach((target) => {
+    target.classList.remove("tutorial-active");
+  });
+  tutorialTargets[tutorialIndex].classList.add("tutorial-active");
+}
+
+function positionTutorial() {
+  const currentTarget = tutorialTargets[tutorialIndex];
+  const rect = currentTarget.getBoundingClientRect();
+  if (tutorialIndex === 1) {
+    tooltip.style.top = `${rect.top - tooltip.offsetHeight - 12}px`;
+  } else if (tutorialIndex === 3) {
+    tooltip.style.top = `${rect.bottom + 40}px`;
+  } else {
+    tooltip.style.top = `${rect.bottom + 12}px`;
+  }
+}
+
+function showTutorial() {
+  const currentTutorial = tutorials[tutorialIndex];
+  tutorialTitle.textContent = currentTutorial.title;
+  tutorialDescription.textContent = currentTutorial.description;
+  tutorialProgress.textContent = `${tutorialIndex + 1} / ${tutorials.length}`;
+
+  if (tutorialIndex === tutorials.length - 1) {
+    tutorialNext.textContent = "開始聊天";
+  } else {
+    tutorialNext.textContent = "下一步";
+  }
+  highlightTutorial();
+  positionTutorial();
+}
+showTutorial();
+
+function nextTutorial() {
+  if (tutorialIndex < tutorials.length - 1) {
+    tutorialIndex++;
+    showTutorial();
+  } else {
+    overlay.hidden = true;
+    tooltip.hidden = true;
+
+    tutorialTargets.forEach((target) => {
+      target.classList.remove("tutorial-active");
+    });
+  }
+}
+tutorialNext.addEventListener("click", nextTutorial);
+
+document.addEventListener("click", (event) => {
+  if (overlay.hidden) return;
+  if (event.target.closest("#tutorial-next")) return;
+  nextTutorial();
+});
 
 async function checkRoom() {
   try {
@@ -23,6 +112,8 @@ async function checkRoom() {
     console.log("聊天室驗證成功:", data);
     chatContainer.hidden = false;
     errorContainer.hidden = true;
+
+    showTutorial();
   } catch (error) {
     console.error("查詢聊天室失敗", error);
 

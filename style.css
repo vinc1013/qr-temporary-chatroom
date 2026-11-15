@@ -61,6 +61,7 @@ nav {
   padding-right: 15px;
 }
 .carousel {
+  display: grid;
   width: 100%;
   max-width: 500px;
   margin: 20px;
@@ -76,13 +77,19 @@ nav {
   display: block;
   width: 100%;
   height: auto;
+  background-color: white;
+  border: 1px solid white;
+  border-radius: 20px;
+  padding: 60px;
+  box-sizing: border-box;
 }
-.carousel div {
-  display: none;
+#carousel div {
+  grid-area: 1 / 1;
+  min-width: 0;
+  opacity: 0;
+  transition: opacity 1s ease;
 }
-.carousel div:first-child {
-  display: block;
-}
+
 .content {
   text-align: center;
   position: relative;
@@ -184,6 +191,7 @@ footer {
   margin: 0;
   padding: 0 10px;
 }
+
 @media (min-width: 768px) {
   .home {
     flex-direction: row-reverse;

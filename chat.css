@@ -51,7 +51,7 @@ footer {
   font-family: "Caveat", cursive;
   margin: 0;
   font-size: 20px;
-  font-width: bold;
+  font-weight: bold;
 }
 .close-btn {
   position: absolute;
@@ -74,7 +74,6 @@ footer {
 }
 .chat-info {
   position: relative;
-  z-index: 101;
   display: flex;
   align-items: center;
   color: white;
@@ -226,7 +225,6 @@ footer {
 }
 .tooltip {
   position: fixed;
-  top: 200px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 102;
@@ -269,4 +267,12 @@ footer {
   white-space: nowrap;
 
   font-size: 12px;
+}
+.tutorial-active {
+  position: relative;
+  z-index: 101;
+}
+.close-btn.tutorial-active {
+  position: absolute;
+  z-index: 101;
 }
