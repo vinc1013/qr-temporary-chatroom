@@ -1,4 +1,6 @@
 const express = require("express");
+const http = require("http");
+const { Server } = require("socket.io");
 const { randomUUID } = require("node:crypto");
 const cors = require("cors");
 const app = express();
@@ -7,6 +9,17 @@ app.use(
     origin: "http://127.0.0.1:5500",
   }),
 );
+const server = http.createServer(app);
+const io = new Server(server, {
+  cors: {
+    origin: "http://127.0.0.1:5500",
+  },
+});
+
+io.on("connection", (socket) => {
+  console.log("有使用者連線成功");
+});
+
 const rooms = new Map();
 
 const PORT = 3000;
@@ -51,6 +64,6 @@ app.get("/rooms/:roomId", (req, res) => {
   }
 });
 
-app.listen(PORT, () => {
+server.listen(PORT, () => {
   console.log(`伺服器已啟動：http://localhost:${PORT}`);
 });

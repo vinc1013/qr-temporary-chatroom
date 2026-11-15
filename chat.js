@@ -1,3 +1,11 @@
+const socket = io("http://localhost:3000");
+socket.on("connect", () => {
+  console.log("前端 Socket.IO 連線成功");
+});
+socket.on("disconnect", () => {
+  console.log("與伺服器斷開連線");
+});
+
 const tutorialTitle = document.querySelector("#tutorial-title");
 const tutorialDescription = document.querySelector("#tutorial-description");
 const tutorialProgress = document.querySelector("#tutorial-progress");
