@@ -1,7 +1,37 @@
 const socket = io("http://localhost:3000");
 socket.on("connect", () => {
   console.log("前端 Socket.IO 連線成功");
+
+  socket.timeout(5000).emit(
+    "test:hello",
+    {
+      roomId: "abc123",
+      text: "大家好",
+    },
+    (err, response) => {
+      if (err) {
+        console.log("等待伺服器回覆逾時");
+        return;
+      }
+      if (response.success) {
+        console.log(response.message);
+      } else {
+        console.log(response.message);
+      }
+    },
+  );
 });
+
+function handleReply(message) {
+  console.log(message);
+}
+
+socket.on("test:reply", handleReply);
+
+socket.off("test:reply", handleReply);
+
+socket.on("test:reply", handleReply);
+
 socket.on("disconnect", () => {
   console.log("與伺服器斷開連線");
 });

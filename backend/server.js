@@ -18,6 +18,15 @@ const io = new Server(server, {
 
 io.on("connection", (socket) => {
   console.log("有使用者連線成功");
+
+  socket.on("test:hello", ({ roomId, text }, ack) => {
+    console.log(roomId);
+    console.log(text);
+    ack({
+      success: true,
+      message: "ACK正常回覆",
+    });
+  });
 });
 
 const rooms = new Map();
