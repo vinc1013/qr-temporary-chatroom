@@ -21,7 +21,7 @@ const io = new Server(server, {
 io.on("connection", (socket) => {
   console.log("有使用者連線成功");
   let joinedRoomId = null;
-
+  //加入聊天室
   socket.on("test:hello", ({ roomId, text }, ack) => {
     console.log(roomId);
     console.log(text);
@@ -78,9 +78,56 @@ io.on("connection", (socket) => {
       message: "成功加入聊天室",
     });
   });
-  socket.on("disconnect", () => {
+
+  socket.on("message:send", (data) => {
+    console.log("收到訊息傳送請求：", data);
+
+    const roomId = data.roomId;
+    const room = rooms.get(roomId);
+    if (!room) {
+      console.log("訊息傳送失敗：聊天室不存在");
+      return;
+    }
+    const expiresAt = room.expiresAt;
+    const now = Date.now();
+    if (now >= expiresAt) {
+      console.log("訊息傳送失敗：聊天室已過期");
+      return;
+    }
+    const state = room.state;
+    if (state === "closed") {
+      console.log("訊息傳送失敗：聊天室已關閉");
+      return;
+    }
+    const joinedRooms = socket.rooms;
+    const isMember = joinedRooms.has(roomId);
+    if (!isMember) {
+      console.log("訊息傳送失敗：使用者尚未加入聊天室");
+      return;
+    }
+    const text = data.text;
+    if (typeof text !== "string") {
+      console.log("訊息傳送失敗：訊息必須是字串");
+      return;
+    }
+    if (text.trim() === "") {
+      console.log("訊息傳送失敗：訊息不能為空");
+      return;
+    }
+    if (text.length > 500) {
+      console.log("訊息傳送失敗：訊息長度超過限制");
+      return;
+    }
+    console.log("訊息通過所有驗證：", text);
+    io.to(roomId).emit("message:receive", {
+      roomId,
+      text,
+    });
+  });
+
+  socket.on("disconnect", (reason) => {
     console.log("有使用者斷線：", socket.id);
-    console.log("斷線後所屬的 Rooms：", socket.rooms);
+    console.log("斷線原因", reason);
 
     console.log("聊天室剩餘成員：", io.sockets.adapter.rooms.get(joinedRoomId));
   });

@@ -24,6 +24,11 @@ socket.on("connect", () => {
     console.log("加入成功", response.message);
   });
 
+  socket.emit("message:send", {
+    roomId,
+    text: "Hello",
+  });
+
   socket.timeout(5000).emit(
     "test:hello",
     {
@@ -58,6 +63,9 @@ socket.on("disconnect", () => {
   isRoomJoined = false;
   console.log("斷線後加入聊天室狀態：", isRoomJoined);
   console.log("與伺服器斷開連線");
+});
+socket.on("message:receive", (data) => {
+  console.log("收到聊天室訊息：", data);
 });
 
 const tutorialTitle = document.querySelector("#tutorial-title");
