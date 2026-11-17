@@ -3,6 +3,8 @@ const http = require("http");
 const { Server } = require("socket.io");
 const { randomUUID } = require("node:crypto");
 const cors = require("cors");
+const { Socket } = require("node:dgram");
+const { log } = require("node:console");
 const app = express();
 app.use(
   cors({
@@ -18,6 +20,7 @@ const io = new Server(server, {
 
 io.on("connection", (socket) => {
   console.log("有使用者連線成功");
+  let joinedRoomId = null;
 
   socket.on("test:hello", ({ roomId, text }, ack) => {
     console.log(roomId);
@@ -26,6 +29,63 @@ io.on("connection", (socket) => {
       success: true,
       message: "ACK正常回覆",
     });
+  });
+
+  socket.on("room:join", (data, ack) => {
+    console.log("收到加入聊天室請求：", data);
+
+    const roomId = data.roomId;
+    const room = rooms.get(roomId);
+    if (!room) {
+      console.log("聊天室不存在");
+      ack({
+        success: false,
+        message: "聊天室不存在",
+      });
+      return;
+    }
+    console.log("找到聊天室：", room);
+
+    const expiresAt = room.expiresAt;
+    const now = Date.now();
+
+    if (now >= expiresAt) {
+      console.log("聊天室已過期");
+      ack({
+        success: false,
+        message: "聊天室已過期",
+      });
+      return;
+    }
+    const state = room.state;
+    if (state === "closed") {
+      console.log("聊天室已關閉");
+      ack({
+        success: false,
+        message: "聊天室已關閉",
+      });
+      return;
+    }
+
+    socket.join(roomId);
+
+    joinedRoomId = roomId;
+
+    console.log("目前 Room 成員", io.sockets.adapter.rooms.get(roomId));
+
+    ack({
+      success: true,
+      message: "成功加入聊天室",
+    });
+  });
+  socket.on("disconnect", () => {
+    console.log("有使用者斷線：", socket.id);
+    console.log("斷線後所屬的 Rooms：", socket.rooms);
+
+    console.log("聊天室剩餘成員：", io.sockets.adapter.rooms.get(joinedRoomId));
+  });
+  socket.on("disconnecting", () => {
+    console.log("斷線前所屬的 Room：", socket.rooms);
   });
 });
 

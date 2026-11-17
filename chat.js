@@ -1,6 +1,28 @@
 const socket = io("http://localhost:3000");
+let isRoomJoined = false;
 socket.on("connect", () => {
+  isRoomJoined = false;
   console.log("前端 Socket.IO 連線成功");
+  const params = new URLSearchParams(window.location.search);
+  const roomId = params.get("roomId");
+
+  if (!roomId) {
+    console.log("網址缺少聊天室 ID");
+    return;
+  }
+
+  socket.emit("room:join", { roomId }, (response) => {
+    console.log("加入聊天室的 ACK：", response);
+    if (!response.success) {
+      console.log("加入失敗", response.message);
+      console.log("加入失敗時的狀態：", isRoomJoined);
+
+      return;
+    }
+    isRoomJoined = true;
+    console.log("目前加入聊天室狀態：", isRoomJoined);
+    console.log("加入成功", response.message);
+  });
 
   socket.timeout(5000).emit(
     "test:hello",
@@ -33,6 +55,8 @@ socket.off("test:reply", handleReply);
 socket.on("test:reply", handleReply);
 
 socket.on("disconnect", () => {
+  isRoomJoined = false;
+  console.log("斷線後加入聊天室狀態：", isRoomJoined);
   console.log("與伺服器斷開連線");
 });
 
