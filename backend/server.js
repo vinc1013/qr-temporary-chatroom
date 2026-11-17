@@ -36,6 +36,7 @@ io.on("connection", (socket) => {
 
     const roomId = data.roomId;
     const room = rooms.get(roomId);
+
     if (!room) {
       console.log("聊天室不存在");
       ack({
@@ -44,6 +45,7 @@ io.on("connection", (socket) => {
       });
       return;
     }
+
     console.log("找到聊天室：", room);
 
     const expiresAt = room.expiresAt;
@@ -68,7 +70,6 @@ io.on("connection", (socket) => {
     }
 
     socket.join(roomId);
-
     joinedRoomId = roomId;
 
     console.log("目前 Room 成員", io.sockets.adapter.rooms.get(roomId));
