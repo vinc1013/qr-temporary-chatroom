@@ -22,26 +22,65 @@ const remainingTime = document.querySelector("#remainingTime");
 const socket = io();
 
 let isRoomJoined = false;
+let roomValidationStatus = "pending";
+let hasShownTutorial = false;
+function updateChatVisibility() {
+  if (roomValidationStatus === "success" && isRoomJoined) {
+    chatContainer.hidden = false;
+    errorContainer.hidden = true;
+    console.log("可以顯示聊天室");
+  } else {
+    chatContainer.hidden = true;
+  }
+}
+
 socket.on("room:count", (data) => {
   onlineCount.textContent = `${data.count} 人在線`;
 });
-socket.on("connect", () => {
+socket.on("connect", async () => {
   isRoomJoined = false;
+  updateChatVisibility();
   console.log("前端 Socket.IO 連線成功");
 
   if (!roomId) {
     console.log("網址缺少聊天室 ID");
     return;
   }
-  socket.emit("room:join", { roomId }, (response) => {
+  const connectionId = socket.id;
+  const isValid = await checkRoom();
+  if (!isValid) {
+    console.log("HTTP 驗證失敗，停止加入聊天室");
+    return;
+  }
+  if (!socket.connected || socket.id !== connectionId) {
+    console.log("Socket.IO 連線已改變，取消這次加入");
+    return;
+  }
+
+  socket.timeout(5000).emit("room:join", { roomId }, (err, response) => {
+    if (err) {
+      isRoomJoined = false;
+      updateChatVisibility();
+      errorMessage.textContent = "加入聊天室逾時，請重新整理後再試";
+      errorContainer.hidden = false;
+      console.log("加入聊天室 ACK 逾時");
+      return;
+    }
     console.log("加入聊天室的 ACK：", response);
     if (!response.success) {
+      isRoomJoined = false;
+      updateChatVisibility();
       console.log("加入失敗", response.message);
-      console.log("加入失敗時的狀態：", isRoomJoined);
-
+      errorMessage.textContent = response.message;
+      errorContainer.hidden = false;
       return;
     }
     isRoomJoined = true;
+    updateChatVisibility();
+    if (!hasShownTutorial) {
+      hasShownTutorial = true;
+      showTutorial();
+    }
     console.log("目前加入聊天室狀態：", isRoomJoined);
     console.log("加入成功", response.message);
   });
@@ -49,9 +88,23 @@ socket.on("connect", () => {
 
 socket.on("disconnect", () => {
   isRoomJoined = false;
-  console.log("斷線後加入聊天室狀態：", isRoomJoined);
+  updateChatVisibility();
+  if (roomValidationStatus !== "error") {
+    errorMessage.textContent = "與伺服器連線中斷，正在嘗試重新連線";
+    errorContainer.hidden = false;
+  }
   console.log("與伺服器斷開連線");
 });
+socket.on("connect_error", (err) => {
+  isRoomJoined = false;
+  updateChatVisibility();
+  if (roomValidationStatus !== "error") {
+    errorMessage.textContent = "無法連線至聊天室，正在嘗試重新連線";
+    errorContainer.hidden = false;
+  }
+  console.error("Socket.IO 連線失敗", err);
+});
+
 socket.on("message:receive", (data) => {
   console.log("收到聊天室訊息：", data);
   const isSelf = data.senderId === socket.id;
@@ -149,32 +202,39 @@ document.addEventListener("click", (event) => {
 
 async function checkRoom() {
   try {
+    roomValidationStatus = "pending";
+    updateChatVisibility();
     const response = await fetch(`/rooms/${roomId}`);
     const data = await response.json();
     if (!response.ok) {
+      roomValidationStatus = "error";
       errorMessage.textContent = data.message;
       chatContainer.hidden = true;
       errorContainer.hidden = false;
-      return;
+      updateChatVisibility();
+      return false;
     }
+    roomValidationStatus = "success";
     console.log("聊天室驗證成功:", data);
-    chatContainer.hidden = false;
-    errorContainer.hidden = true;
+    updateChatVisibility();
     startCountdown(data.expiresAt);
-    showTutorial();
+    return true;
   } catch (error) {
+    roomValidationStatus = "error";
+    updateChatVisibility();
     console.error("查詢聊天室失敗", error);
-
+    chatContainer.hidden = true;
     errorMessage.textContent = "無法連線至伺服器，請稍後再試";
     errorContainer.hidden = false;
+    return false;
   }
 }
-if (roomId) {
-  checkRoom();
-} else {
+if (!roomId) {
   errorMessage.textContent = "網址缺少聊天室 ID";
+  chatContainer.hidden = true;
   errorContainer.hidden = false;
 }
+
 let countdownTimer = null;
 
 function startCountdown(expiresAt) {

@@ -1,7 +1,33 @@
 const slides = document.querySelectorAll(".carousel > div");
-console.log(slides);
-
 const createBtn = document.querySelector(".creat-btn");
+const inviteModal = document.querySelector("#invite-modal");
+const qrCode = document.querySelector("#qr-code");
+const enterBtn = document.querySelector("#enter-room-btn");
+const saveBtn = document.querySelector("#save-qr-btn");
+
+let currentInviteUrl = null;
+
+enterBtn.addEventListener("click", () => {
+  if (!currentInviteUrl) {
+    console.log("沒有聊天室網址");
+    return;
+  }
+  window.location.href = currentInviteUrl;
+});
+
+saveBtn.addEventListener("click", () => {
+  const qrCanvas = document.querySelector("#qr-code canvas");
+  if (!qrCanvas) {
+    console.log("找不到QR Code 圖片");
+    return;
+  }
+  const imageUrl = qrCanvas.toDataURL("image/png");
+
+  const downloadLink = document.createElement("a");
+  downloadLink.href = imageUrl;
+  downloadLink.download = "chatroom-qr.png";
+  downloadLink.click();
+});
 
 let currentIndex = 0;
 
@@ -28,6 +54,7 @@ if (createBtn) {
     createRoom();
   });
 }
+
 async function createRoom() {
   try {
     const response = await fetch("/rooms", {
@@ -37,9 +64,19 @@ async function createRoom() {
       throw new Error("建立聊天室失敗");
     }
     const data = await response.json();
-    console.log("建立聊天室成功");
-    console.log("roomId:", data.roomId);
-    window.location.href = `chat.html?roomId=${data.roomId}`;
+    const inviteUrl = new URL(
+      `chat.html?roomId=${data.roomId}`,
+      window.location.href,
+    ).href;
+
+    currentInviteUrl = inviteUrl;
+
+    qrCode.replaceChildren();
+    inviteModal.hidden = false;
+    new QRCode(qrCode, {
+      text: inviteUrl,
+    });
+    // window.location.href = `chat.html?roomId=${data.roomId}`;
   } catch (error) {
     console.log("發生錯誤:", error);
   }

@@ -15,6 +15,10 @@
       href="https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&family=Chiron+GoRound+TC:wght@200..900&display=swap"
       rel="stylesheet"
     />
+    <script
+      src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"
+      defer
+    ></script>
     <script src="./app.js" defer></script>
   </head>
   <body>
@@ -58,6 +62,17 @@
           <p>聊天室最多保留 60 分鐘</p>
         </div>
       </section>
+      <div id="invite-modal" hidden>
+        <div class="invite-modal-content">
+          <h2>聊天室建立成功！</h2>
+          <p>可以儲存並分享 QR Code</p>
+          <div id="qr-code"></div>
+          <div class="both-btn">
+            <button type="button" id="save-qr-btn">儲存圖片</button>
+            <button type="button" id="enter-room-btn">進入聊天室</button>
+          </div>
+        </div>
+      </div>
     </main>
     <footer>
       <p>&copy; 2026 QR Chatroom</p>

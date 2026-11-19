@@ -187,6 +187,62 @@ nav {
 .creat-btn:active {
   color: rgb(245, 187, 78);
 }
+#invite-modal[hidden] {
+  display: none;
+}
+#invite-modal {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: rgba(0, 0, 0, 0.5);
+  font-family: "Chiron GoRound TC", sans-serif;
+  font-weight: bold;
+  font-size: 22px;
+  z-index: 1000;
+}
+.invite-modal-content {
+  background-color: white;
+  padding: 32px;
+  border-radius: 16px;
+  width: 90%;
+  max-width: 400px;
+  box-sizing: border-box;
+  text-align: center;
+}
+#qr-code {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 20px auto;
+  width: 90%;
+  max-width: 400px;
+}
+.both-btn {
+  display: flex;
+  flex: 1;
+  justify-content: center;
+  align-items: center;
+  white-space: nowrap;
+}
+#save-qr-btn,
+#enter-room-btn {
+  font-size: 20px;
+  margin: 0 20px;
+  padding: 15px;
+  background-color: rgb(235, 128, 89);
+  color: black;
+  font-family: "Chiron GoRound TC", sans-serif;
+  border-radius: 10px;
+  border: 2px solid rgb(227, 115, 74);
+  cursor: pointer;
+}
+#save-qr-btn:hover,
+#enter-room-btn:hover {
+  color: white;
+}
+
 footer {
   margin: 0;
   padding: 0 10px;
