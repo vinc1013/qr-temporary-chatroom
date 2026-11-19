@@ -24,6 +24,8 @@ const socket = io();
 let isRoomJoined = false;
 let roomValidationStatus = "pending";
 let hasShownTutorial = false;
+let roomExpired = false;
+
 function updateChatVisibility() {
   if (roomValidationStatus === "success" && isRoomJoined) {
     chatContainer.hidden = false;
@@ -84,6 +86,46 @@ socket.on("connect", async () => {
     console.log("目前加入聊天室狀態：", isRoomJoined);
     console.log("加入成功", response.message);
   });
+});
+
+function handleRoomExpired() {
+  roomExpired = true;
+  isRoomJoined = false;
+  roomValidationStatus = "error";
+
+  if (countdownTimer !== null) {
+    clearInterval(countdownTimer);
+    countdownTimer = null;
+  }
+
+  if (expirationRetryTimer !== null) {
+    clearTimeout(expirationRetryTimer);
+    expirationRetryTimer = null;
+  }
+
+  remainingTime.textContent = "00:00";
+
+  overlay.hidden = true;
+  tooltip.hidden = true;
+
+  tutorialTargets.forEach((target) => {
+    target.classList.remove("tutorial-active");
+  });
+
+  updateChatVisibility();
+
+  errorMessage.textContent = "聊天室已過期";
+  errorContainer.hidden = false;
+}
+
+socket.on("room:expired", (data) => {
+  if (data?.roomId !== roomId) {
+    return;
+  }
+
+  console.log("收到聊天室到期通知：", data);
+
+  handleRoomExpired();
 });
 
 socket.on("disconnect", () => {
@@ -236,20 +278,31 @@ if (!roomId) {
 }
 
 let countdownTimer = null;
+let expirationRetryTimer = null;
+let isVerifyingExpiration = false;
 
 function startCountdown(expiresAt) {
   if (countdownTimer !== null) {
     clearInterval(countdownTimer);
+    countdownTimer = null;
+  }
+
+  if (expirationRetryTimer !== null) {
+    clearTimeout(expirationRetryTimer);
+    expirationRetryTimer = null;
   }
 
   function updateCountdown() {
+    if (roomExpired) {
+      return;
+    }
+
     const totalSeconds = Math.max(
       0,
       Math.ceil((expiresAt - Date.now()) / 1000),
     );
 
     const minutes = String(Math.floor(totalSeconds / 60)).padStart(2, "0");
-
     const seconds = String(totalSeconds % 60).padStart(2, "0");
 
     remainingTime.textContent = `${minutes}:${seconds}`;
@@ -257,11 +310,55 @@ function startCountdown(expiresAt) {
     if (totalSeconds === 0) {
       clearInterval(countdownTimer);
       countdownTimer = null;
+
+      verifyRoomExpiration();
     }
   }
 
   countdownTimer = setInterval(updateCountdown, 1000);
   updateCountdown();
+}
+
+async function verifyRoomExpiration() {
+  if (roomExpired || isVerifyingExpiration || !roomId) {
+    return;
+  }
+
+  isVerifyingExpiration = true;
+
+  try {
+    const response = await fetch(`/rooms/${encodeURIComponent(roomId)}`, {
+      cache: "no-store",
+    });
+    if (roomExpired) {
+      return;
+    }
+
+    if (response.status === 404) {
+      const data = await response.json();
+
+      if (data.message === "聊天室已過期") {
+        handleRoomExpired();
+        return;
+      }
+      console.warn("聊天室驗證回傳其他狀態：", data.message);
+      return;
+    }
+    if (!response.ok) {
+      console.error("重新驗證失敗：", response.status);
+    }
+  } catch (error) {
+    console.log("重新驗證聊天室時發生錯誤：", error);
+  } finally {
+    isVerifyingExpiration = false;
+
+    if (!roomExpired && expirationRetryTimer === null) {
+      expirationRetryTimer = setTimeout(() => {
+        expirationRetryTimer = null;
+        verifyRoomExpiration();
+      }, 3000);
+    }
+  }
 }
 
 function renderMessage(data) {

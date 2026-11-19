@@ -25,36 +25,18 @@ io.on("connection", (socket) => {
   socket.on("room:join", (data, ack) => {
     console.log("收到加入聊天室請求：", data);
 
-    const roomId = data.roomId;
-    const room = rooms.get(roomId);
+    const roomId = data?.roomId;
+    const result = validateRoom(roomId);
 
-    if (!room) {
-      console.log("聊天室不存在");
-      ack({
-        success: false,
-        message: "聊天室不存在",
-      });
-      return;
-    }
+    if (!result.success) {
+      console.log("加入聊天室失敗：", result.message);
 
-    const expiresAt = room.expiresAt;
-    const now = Date.now();
-
-    if (now >= expiresAt) {
-      console.log("聊天室已過期");
-      ack({
-        success: false,
-        message: "聊天室已過期",
-      });
-      return;
-    }
-    const state = room.state;
-    if (state === "closed") {
-      console.log("聊天室已關閉");
-      ack({
-        success: false,
-        message: "聊天室已關閉",
-      });
+      if (typeof ack === "function") {
+        ack({
+          success: false,
+          message: result.message,
+        });
+      }
       return;
     }
 
@@ -65,38 +47,24 @@ io.on("connection", (socket) => {
       count: io.sockets.adapter.rooms.get(roomId)?.size ?? 0,
     });
 
-    ack({
-      success: true,
-      message: "成功加入聊天室",
-    });
+    if (typeof ack === "function") {
+      ack({
+        success: true,
+        message: "成功加入聊天室",
+      });
+    }
   });
 
   socket.on("message:send", (data, callback) => {
     console.log("收到訊息傳送請求：", data);
 
-    const roomId = data.roomId;
-    const room = rooms.get(roomId);
-    if (!room) {
-      console.log("訊息傳送失敗：聊天室不存在");
+    const roomId = data?.roomId;
+    const result = validateRoom.get(roomId);
+    if (!result.success) {
+      console.log("訊息傳送失敗：", result.message);
+
       if (typeof callback === "function") {
-        callback({ success: false, message: "聊天室不存在" });
-      }
-      return;
-    }
-    const expiresAt = room.expiresAt;
-    const now = Date.now();
-    if (now >= expiresAt) {
-      console.log("訊息傳送失敗：聊天室已過期");
-      if (typeof callback === "function") {
-        callback({ success: false, message: "聊天室已過期" });
-      }
-      return;
-    }
-    const state = room.state;
-    if (state === "closed") {
-      console.log("訊息傳送失敗：聊天室已關閉");
-      if (typeof callback === "function") {
-        callback({ success: false, message: "聊天室已關閉" });
+        callback({ success: false, message: result.message });
       }
       return;
     }
@@ -161,6 +129,78 @@ const rooms = new Map();
 
 const PORT = 3000;
 
+function validateRoom(roomId) {
+  const room = rooms.get(roomId);
+
+  if (!room) {
+    return {
+      success: false,
+      message: "聊天室不存在",
+    };
+  }
+
+  if (rooms.state === "expired" || Date.now() >= room.expiresAt) {
+    return {
+      success: false,
+      message: "聊天室已過期",
+    };
+  }
+
+  if (room.state === "closed") {
+    return {
+      success: false,
+      message: "聊天室已關閉",
+    };
+  }
+
+  return {
+    success: true,
+    room,
+  };
+}
+
+function expireRoom(roomId) {
+  const room = rooms.get(roomId);
+
+  if (!room) {
+    return;
+  }
+
+  if (room.state !== "active") {
+    return;
+  }
+
+  if (Date.now() < room.expiresAt) {
+    return;
+  }
+
+  room.state = "expired";
+
+  console.log("聊天室已到期：", roomId);
+  io.to(roomId).emit("room:expired", {
+    roomId,
+    message: "聊天室已過期",
+  });
+}
+
+function scheduleRoomExpiration(roomId) {
+  const room = rooms.get(roomId);
+
+  if (!room) {
+    return;
+  }
+
+  const delay = Math.max(0, room.expiresAt - Date.now());
+
+  setTimeout(() => {
+    if (Date.now() < room.expiresAt) {
+      scheduleRoomExpiration(roomId);
+      return;
+    }
+    expireRoom(roomId);
+  }, delay);
+}
+
 app.post("/rooms", (req, res) => {
   const roomId = randomUUID();
   const now = Date.now();
@@ -173,6 +213,9 @@ app.post("/rooms", (req, res) => {
     state: "active",
   };
   rooms.set(room.roomId, room);
+
+  scheduleRoomExpiration(roomId);
+
   res.status(201).json(room);
 });
 
@@ -181,24 +224,17 @@ app.get("/health", (req, res) => {
 });
 
 app.get("/rooms/:roomId", (req, res) => {
-  const roomId = req.params.roomId;
-  const targetRoom = rooms.get(roomId);
+  res.set("Cache-Control", "no-store");
 
-  if (!targetRoom) {
+  const roomId = req.params.roomId;
+  const result = validateRoom(roomId);
+
+  if (!result.success) {
     return res.status(404).json({
-      message: "找不到聊天室",
+      message: result.message,
     });
-  } else if (Date.now() >= targetRoom.expiresAt) {
-    return res.status(404).json({
-      message: "聊天室已過期",
-    });
-  } else if (targetRoom.state === "closed") {
-    return res.status(404).json({
-      message: "聊天室已關閉",
-    });
-  } else {
-    return res.status(200).json(targetRoom);
   }
+  return res.status(200).json(result.room);
 });
 
 server.listen(PORT, () => {
