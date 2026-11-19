@@ -15,7 +15,7 @@
       href="https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&family=Chiron+GoRound+TC:wght@200..900&display=swap"
       rel="stylesheet"
     />
-    <script src="http://localhost:3000/socket.io/socket.io.js"></script>
+    <script src="/socket.io/socket.io.js"></script>
     <script defer src="chat.js"></script>
   </head>
   <body>
@@ -33,34 +33,17 @@
           <div class="chat-info">
             <p class="online">
               <i class="iconoir-community"></i>
-              3 人在線
+              <span id="onlineCount">-- 人在線</span>
             </p>
             <p class="remaining-time">
               <i class="iconoir-hourglass"></i>
-              剩餘 59 : 30
+              剩餘 <span id="remainingTime">--:--</span>
             </p>
           </div>
         </section>
         <section class="messages">
-          <article class="message other">
-            <p class="sender">
-              <i class="iconoir-user"></i>
-              訪客 01
-            </p>
-            <p class="message-text">Hello!</p>
-          </article>
-
           <article class="message self">
-            <p class="sender">
-              我
-              <i class="iconoir-user"></i>
-            </p>
-            <p class="message-text">
-              Lorem ipsum dolor sit amet consectetur adipisicing elit. Esse
-              fugit perspiciatis exercitationem laboriosam quidem necessitatibus
-              excepturi at neque eos? Odit labore quae reprehenderit itaque eos
-              saepe animi libero sint non.
-            </p>
+            <p class="message-text">Hello</p>
           </article>
         </section>
         <div>

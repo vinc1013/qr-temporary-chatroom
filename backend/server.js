@@ -3,14 +3,15 @@ const http = require("http");
 const { Server } = require("socket.io");
 const { randomUUID } = require("node:crypto");
 const cors = require("cors");
-const { Socket } = require("node:dgram");
-const { log } = require("node:console");
+const path = require("node:path");
 const app = express();
+app.use(express.static(path.join(__dirname, "..")));
 app.use(
   cors({
     origin: "http://127.0.0.1:5500",
   }),
 );
+
 const server = http.createServer(app);
 const io = new Server(server, {
   cors: {
@@ -19,17 +20,7 @@ const io = new Server(server, {
 });
 
 io.on("connection", (socket) => {
-  console.log("有使用者連線成功");
   let joinedRoomId = null;
-  //加入聊天室
-  socket.on("test:hello", ({ roomId, text }, ack) => {
-    console.log(roomId);
-    console.log(text);
-    ack({
-      success: true,
-      message: "ACK正常回覆",
-    });
-  });
 
   socket.on("room:join", (data, ack) => {
     console.log("收到加入聊天室請求：", data);
@@ -45,8 +36,6 @@ io.on("connection", (socket) => {
       });
       return;
     }
-
-    console.log("找到聊天室：", room);
 
     const expiresAt = room.expiresAt;
     const now = Date.now();
@@ -72,7 +61,9 @@ io.on("connection", (socket) => {
     socket.join(roomId);
     joinedRoomId = roomId;
 
-    console.log("目前 Room 成員", io.sockets.adapter.rooms.get(roomId));
+    io.to(roomId).emit("room:count", {
+      count: io.sockets.adapter.rooms.get(roomId)?.size ?? 0,
+    });
 
     ack({
       success: true,
@@ -80,50 +71,74 @@ io.on("connection", (socket) => {
     });
   });
 
-  socket.on("message:send", (data) => {
+  socket.on("message:send", (data, callback) => {
     console.log("收到訊息傳送請求：", data);
 
     const roomId = data.roomId;
     const room = rooms.get(roomId);
     if (!room) {
       console.log("訊息傳送失敗：聊天室不存在");
+      if (typeof callback === "function") {
+        callback({ success: false, message: "聊天室不存在" });
+      }
       return;
     }
     const expiresAt = room.expiresAt;
     const now = Date.now();
     if (now >= expiresAt) {
       console.log("訊息傳送失敗：聊天室已過期");
+      if (typeof callback === "function") {
+        callback({ success: false, message: "聊天室已過期" });
+      }
       return;
     }
     const state = room.state;
     if (state === "closed") {
       console.log("訊息傳送失敗：聊天室已關閉");
+      if (typeof callback === "function") {
+        callback({ success: false, message: "聊天室已關閉" });
+      }
       return;
     }
     const joinedRooms = socket.rooms;
     const isMember = joinedRooms.has(roomId);
     if (!isMember) {
       console.log("訊息傳送失敗：使用者尚未加入聊天室");
+      if (typeof callback === "function") {
+        callback({ success: false, message: "尚未加入聊天室" });
+      }
       return;
     }
     const text = data.text;
     if (typeof text !== "string") {
       console.log("訊息傳送失敗：訊息必須是字串");
+      if (typeof callback === "function") {
+        callback({ success: false, message: "訊息必須是字串" });
+      }
       return;
     }
     if (text.trim() === "") {
       console.log("訊息傳送失敗：訊息不能為空");
+      if (typeof callback === "function") {
+        callback({ success: false, message: "訊息不能為空" });
+      }
       return;
     }
     if (text.length > 500) {
       console.log("訊息傳送失敗：訊息長度超過限制");
+      if (typeof callback === "function") {
+        callback({ success: false, message: "訊息長度超過限制" });
+      }
       return;
     }
-    console.log("訊息通過所有驗證：", text);
     io.to(roomId).emit("message:receive", {
       roomId,
       text,
+      senderId: socket.id,
     });
+    if (typeof callback === "function") {
+      callback({ success: true });
+    }
   });
 
   socket.on("disconnect", (reason) => {
@@ -131,6 +146,11 @@ io.on("connection", (socket) => {
     console.log("斷線原因", reason);
 
     console.log("聊天室剩餘成員：", io.sockets.adapter.rooms.get(joinedRoomId));
+    if (joinedRoomId) {
+      io.to(joinedRoomId).emit("room:count", {
+        count: io.sockets.adapter.rooms.get(joinedRoomId)?.size ?? 0,
+      });
+    }
   });
   socket.on("disconnecting", () => {
     console.log("斷線前所屬的 Room：", socket.rooms);

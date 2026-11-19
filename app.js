@@ -30,7 +30,7 @@ if (createBtn) {
 }
 async function createRoom() {
   try {
-    const response = await fetch("http://localhost:3000/rooms", {
+    const response = await fetch("/rooms", {
       method: "POST",
     });
     if (!response.ok) {

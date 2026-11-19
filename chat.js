@@ -1,16 +1,38 @@
-const socket = io("http://localhost:3000");
+const tutorialTitle = document.querySelector("#tutorial-title");
+const tutorialDescription = document.querySelector("#tutorial-description");
+const tutorialProgress = document.querySelector("#tutorial-progress");
+const tutorialNext = document.querySelector("#tutorial-next");
+const overlay = document.querySelector(".overlay");
+const tooltip = document.querySelector(".tooltip");
+const statusBar = document.querySelector(".chat-info");
+const messageForm = document.querySelector(".message-form");
+const messageInput = document.querySelector("#message");
+const selfMessage = document.querySelector(".message.self");
+const closeButton = document.querySelector(".close-btn");
+const message = document.querySelector("#message");
+const messages = document.querySelector(".messages");
+const params = new URLSearchParams(window.location.search);
+const roomId = params.get("roomId");
+const chatContainer = document.querySelector("#chat-container");
+const errorContainer = document.querySelector("#error-container");
+const errorMessage = document.querySelector("#error-message");
+const messageList = document.querySelector(".messages");
+const onlineCount = document.querySelector("#onlineCount");
+const remainingTime = document.querySelector("#remainingTime");
+const socket = io();
+
 let isRoomJoined = false;
+socket.on("room:count", (data) => {
+  onlineCount.textContent = `${data.count} 人在線`;
+});
 socket.on("connect", () => {
   isRoomJoined = false;
   console.log("前端 Socket.IO 連線成功");
-  const params = new URLSearchParams(window.location.search);
-  const roomId = params.get("roomId");
 
   if (!roomId) {
     console.log("網址缺少聊天室 ID");
     return;
   }
-
   socket.emit("room:join", { roomId }, (response) => {
     console.log("加入聊天室的 ACK：", response);
     if (!response.success) {
@@ -23,41 +45,7 @@ socket.on("connect", () => {
     console.log("目前加入聊天室狀態：", isRoomJoined);
     console.log("加入成功", response.message);
   });
-
-  socket.emit("message:send", {
-    roomId,
-    text: "Hello",
-  });
-
-  socket.timeout(5000).emit(
-    "test:hello",
-    {
-      roomId: "abc123",
-      text: "大家好",
-    },
-    (err, response) => {
-      if (err) {
-        console.log("等待伺服器回覆逾時");
-        return;
-      }
-      if (response.success) {
-        console.log(response.message);
-      } else {
-        console.log(response.message);
-      }
-    },
-  );
 });
-
-function handleReply(message) {
-  console.log(message);
-}
-
-socket.on("test:reply", handleReply);
-
-socket.off("test:reply", handleReply);
-
-socket.on("test:reply", handleReply);
 
 socket.on("disconnect", () => {
   isRoomJoined = false;
@@ -66,29 +54,18 @@ socket.on("disconnect", () => {
 });
 socket.on("message:receive", (data) => {
   console.log("收到聊天室訊息：", data);
+  const isSelf = data.senderId === socket.id;
+  renderMessage({
+    sender: isSelf ? "我" : "訪客",
+    text: data.text,
+    isSelf: isSelf,
+    time: new Date().toLocaleTimeString("zh-TW", {
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+    }),
+  });
 });
-
-const tutorialTitle = document.querySelector("#tutorial-title");
-const tutorialDescription = document.querySelector("#tutorial-description");
-const tutorialProgress = document.querySelector("#tutorial-progress");
-const tutorialNext = document.querySelector("#tutorial-next");
-const overlay = document.querySelector(".overlay");
-const tooltip = document.querySelector(".tooltip");
-const statusBar = document.querySelector(".chat-info");
-const messageForm = document.querySelector(".message-form");
-const selfMessage = document.querySelector(".message.self");
-const closeButton = document.querySelector(".close-btn");
-
-const form = document.querySelector(".message-form");
-const message = document.querySelector("#message");
-const messages = document.querySelector(".messages");
-const params = new URLSearchParams(window.location.search);
-const roomId = params.get("roomId");
-
-const chatMessages = [];
-const chatContainer = document.querySelector("#chat-container");
-const errorContainer = document.querySelector("#error-container");
-const errorMessage = document.querySelector("#error-message");
 
 const tutorials = [
   {
@@ -111,7 +88,7 @@ const tutorials = [
 
 let tutorialIndex = 0;
 
-const tutorialTargets = [statusBar, messageForm, selfMessage, closeButton];
+const tutorialTargets = [statusBar, messageForm, messageList, closeButton];
 
 function highlightTutorial() {
   tutorialTargets.forEach((target) => {
@@ -125,6 +102,8 @@ function positionTutorial() {
   const rect = currentTarget.getBoundingClientRect();
   if (tutorialIndex === 1) {
     tooltip.style.top = `${rect.top - tooltip.offsetHeight - 12}px`;
+  } else if (tutorialIndex === 2) {
+    tooltip.style.top = `${rect.top + 80}px`;
   } else if (tutorialIndex === 3) {
     tooltip.style.top = `${rect.bottom + 40}px`;
   } else {
@@ -146,7 +125,6 @@ function showTutorial() {
   highlightTutorial();
   positionTutorial();
 }
-showTutorial();
 
 function nextTutorial() {
   if (tutorialIndex < tutorials.length - 1) {
@@ -171,7 +149,7 @@ document.addEventListener("click", (event) => {
 
 async function checkRoom() {
   try {
-    const response = await fetch(`http://localhost:3000/rooms/${roomId}`);
+    const response = await fetch(`/rooms/${roomId}`);
     const data = await response.json();
     if (!response.ok) {
       errorMessage.textContent = data.message;
@@ -182,7 +160,7 @@ async function checkRoom() {
     console.log("聊天室驗證成功:", data);
     chatContainer.hidden = false;
     errorContainer.hidden = true;
-
+    startCountdown(data.expiresAt);
     showTutorial();
   } catch (error) {
     console.error("查詢聊天室失敗", error);
@@ -196,6 +174,34 @@ if (roomId) {
 } else {
   errorMessage.textContent = "網址缺少聊天室 ID";
   errorContainer.hidden = false;
+}
+let countdownTimer = null;
+
+function startCountdown(expiresAt) {
+  if (countdownTimer !== null) {
+    clearInterval(countdownTimer);
+  }
+
+  function updateCountdown() {
+    const totalSeconds = Math.max(
+      0,
+      Math.ceil((expiresAt - Date.now()) / 1000),
+    );
+
+    const minutes = String(Math.floor(totalSeconds / 60)).padStart(2, "0");
+
+    const seconds = String(totalSeconds % 60).padStart(2, "0");
+
+    remainingTime.textContent = `${minutes}:${seconds}`;
+
+    if (totalSeconds === 0) {
+      clearInterval(countdownTimer);
+      countdownTimer = null;
+    }
+  }
+
+  countdownTimer = setInterval(updateCountdown, 1000);
+  updateCountdown();
 }
 
 function renderMessage(data) {
@@ -224,26 +230,37 @@ function renderMessage(data) {
   messages.append(newMessage);
   messages.scrollTop = messages.scrollHeight;
 }
-if (form) {
-  form.addEventListener("submit", (event) => {
+let isSending = false;
+if (messageForm) {
+  messageForm.addEventListener("submit", (event) => {
     event.preventDefault();
     const text = message.value.trim();
     if (text === "") {
       return;
     }
 
-    const now = new Date();
-    const hours = String(now.getHours()).padStart(2, "0");
-    const minutes = String(now.getMinutes()).padStart(2, "0");
-
-    const newData = {
-      sender: "我",
-      text: text,
-      isSelf: true,
-      time: `${hours}:${minutes}`,
-    };
-    chatMessages.push(newData);
-    renderMessage(newData);
-    message.value = "";
+    if (!isRoomJoined) {
+      return;
+    }
+    if (isSending) {
+      return;
+    }
+    isSending = true;
+    socket
+      .timeout(5000)
+      .emit("message:send", { roomId, text }, (err, response) => {
+        isSending = false;
+        if (err) {
+          alert("訊息發送逾時，請確認訊息是否送達");
+          return;
+        }
+        console.log("訊息發送結果：", response);
+        if (response.success === true && message.value.trim() === text) {
+          message.value = "";
+        }
+        if (response.success === false) {
+          alert(response.message);
+        }
+      });
   });
 }
