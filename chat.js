@@ -25,6 +25,52 @@ let isRoomJoined = false;
 let roomValidationStatus = "pending";
 let hasShownTutorial = false;
 let roomExpired = false;
+let roomClosed = false;
+let isClosingRoom = false;
+
+closeButton.addEventListener("click", () => {
+  if (!isRoomJoined || roomExpired || isClosingRoom) {
+    return;
+  }
+
+  const confirmed = window.confirm(
+    "確定要關閉聊天室嗎？關閉後所有成員都無法再加入或傳送訊息。",
+  );
+
+  if (!confirmed) {
+    return;
+  }
+
+  if (!socket.connected) {
+    window.alert("目前與伺服器斷線，請稍後再試");
+    return;
+  }
+
+  isClosingRoom = true;
+  closeButton.disabled = true;
+
+  socket.timeout(5000).emit("room:close", { roomId }, (err, response) => {
+    isClosingRoom = false;
+
+    if (err) {
+      if (!roomExpired && !roomClosed) {
+        closeButton.disabled = false;
+        window.alert("關閉聊天室逾時，請確認聊天室狀態後再試");
+      }
+      return;
+    }
+
+    if (!response?.success) {
+      if (response?.message === "聊天室已關閉") {
+        handleRoomClosed();
+        return;
+      }
+      closeButton.disabled = false;
+      window.alert(response?.message || "關閉聊天室失敗");
+      return;
+    }
+  });
+});
 
 function updateChatVisibility() {
   if (roomValidationStatus === "success" && isRoomJoined) {
@@ -44,14 +90,18 @@ socket.on("connect", async () => {
   updateChatVisibility();
   console.log("前端 Socket.IO 連線成功");
 
-  if (!roomId) {
-    console.log("網址缺少聊天室 ID");
+  if (!roomId || roomExpired || roomClosed) {
+    return;
+  }
+
+  if (!roomId || roomExpired || roomClosed) {
+    console.log("網址缺少聊天室 ID，或聊天室已失效，請停止加入");
     return;
   }
   const connectionId = socket.id;
   const isValid = await checkRoom();
-  if (!isValid) {
-    console.log("HTTP 驗證失敗，停止加入聊天室");
+  if (!isValid || roomExpired || roomClosed) {
+    console.log("HTTP 驗證失敗，或聊天室已失效，請停止加入");
     return;
   }
   if (!socket.connected || socket.id !== connectionId) {
@@ -88,7 +138,39 @@ socket.on("connect", async () => {
   });
 });
 
+function handleRoomClosed() {
+  if (roomExpired || roomClosed) {
+    return;
+  }
+
+  roomClosed = true;
+  isRoomJoined = false;
+  roomValidationStatus = "error";
+
+  if (countdownTimer !== null) {
+    clearTimeout(expirationRetryTimer);
+    expirationRetryTimer = null;
+  }
+
+  overlay.hidden = true;
+  tooltip.hidden = true;
+
+  tutorialTargets.forEach((target) => {
+    target.classList.remove("tutorial-active");
+  });
+
+  closeButton.disabled = true;
+
+  updateChatVisibility();
+  errorMessage.textContent = "聊天室已關閉";
+  errorContainer.hidden = false;
+}
+
 function handleRoomExpired() {
+  if (roomClosed || roomExpired) {
+    return;
+  }
+
   roomExpired = true;
   isRoomJoined = false;
   roomValidationStatus = "error";
@@ -126,6 +208,15 @@ socket.on("room:expired", (data) => {
   console.log("收到聊天室到期通知：", data);
 
   handleRoomExpired();
+});
+
+socket.on("room:closed", (data) => {
+  if (data?.roomId !== roomId) {
+    console.warn("收到其他聊天室的關閉通知");
+    return;
+  }
+
+  handleRoomClosed();
 });
 
 socket.on("disconnect", () => {
@@ -243,14 +334,36 @@ document.addEventListener("click", (event) => {
 });
 
 async function checkRoom() {
+  if (roomExpired || roomClosed) {
+    return false;
+  }
+
   try {
     roomValidationStatus = "pending";
     updateChatVisibility();
-    const response = await fetch(`/rooms/${roomId}`);
+    const response = await fetch(`/rooms/${encodeURIComponent(roomId)}`, {
+      cache: "no-store",
+    });
     const data = await response.json();
+    if (roomExpired || roomClosed) {
+      return false;
+    }
+
     if (!response.ok) {
+      if (data.message === "聊天室已過期") {
+        handleRoomExpired();
+        return false;
+      }
+
+      if (data.message === "聊天室已關閉") {
+        handleRoomClosed();
+        return false;
+      }
+
       roomValidationStatus = "error";
-      errorMessage.textContent = data.message;
+      isRoomJoined = false;
+
+      errorMessage.textContent = data.message || "無法加入聊天室";
       chatContainer.hidden = true;
       errorContainer.hidden = false;
       updateChatVisibility();
@@ -262,7 +375,11 @@ async function checkRoom() {
     startCountdown(data.expiresAt);
     return true;
   } catch (error) {
+    if (roomExpired || roomClosed) {
+      return false;
+    }
     roomValidationStatus = "error";
+    isRoomJoined = false;
     updateChatVisibility();
     console.error("查詢聊天室失敗", error);
     chatContainer.hidden = true;
@@ -320,7 +437,7 @@ function startCountdown(expiresAt) {
 }
 
 async function verifyRoomExpiration() {
-  if (roomExpired || isVerifyingExpiration || !roomId) {
+  if (roomExpired || roomClosed || isVerifyingExpiration || !roomId) {
     return;
   }
 
@@ -330,7 +447,7 @@ async function verifyRoomExpiration() {
     const response = await fetch(`/rooms/${encodeURIComponent(roomId)}`, {
       cache: "no-store",
     });
-    if (roomExpired) {
+    if (roomExpired || roomClosed) {
       return;
     }
 
@@ -352,7 +469,7 @@ async function verifyRoomExpiration() {
   } finally {
     isVerifyingExpiration = false;
 
-    if (!roomExpired && expirationRetryTimer === null) {
+    if (!roomExpired && roomClosed && expirationRetryTimer === null) {
       expirationRetryTimer = setTimeout(() => {
         expirationRetryTimer = null;
         verifyRoomExpiration();

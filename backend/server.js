@@ -59,7 +59,7 @@ io.on("connection", (socket) => {
     console.log("收到訊息傳送請求：", data);
 
     const roomId = data?.roomId;
-    const result = validateRoom.get(roomId);
+    const result = validateRoom(roomId);
     if (!result.success) {
       console.log("訊息傳送失敗：", result.message);
 
@@ -109,6 +109,51 @@ io.on("connection", (socket) => {
     }
   });
 
+  socket.on("room:close", (data, ack) => {
+    console.log("收到關閉聊天室請求：", data);
+
+    const roomId = data?.roomId;
+
+    const result = validateRoom(roomId);
+
+    if (!result.success) {
+      if (typeof ack === "function") {
+        ack({
+          success: false,
+          message: result.message,
+        });
+      }
+      return;
+    }
+
+    if (!socket.rooms.has(roomId)) {
+      if (typeof ack === "function") {
+        ack({
+          success: false,
+          message: "尚未加入聊天室，無法關閉",
+        });
+      }
+      return;
+    }
+
+    const room = result.room;
+    room.state = "closed";
+
+    console.log("聊天室已手動關閉：", roomId);
+
+    io.to(roomId).emit("room:closed", {
+      roomId,
+      message: "聊天室已關閉",
+    });
+
+    if (typeof ack === "function") {
+      ack({
+        success: true,
+        message: "聊天室已成功關閉",
+      });
+    }
+  });
+
   socket.on("disconnect", (reason) => {
     console.log("有使用者斷線：", socket.id);
     console.log("斷線原因", reason);
@@ -139,17 +184,17 @@ function validateRoom(roomId) {
     };
   }
 
-  if (rooms.state === "expired" || Date.now() >= room.expiresAt) {
-    return {
-      success: false,
-      message: "聊天室已過期",
-    };
-  }
-
   if (room.state === "closed") {
     return {
       success: false,
       message: "聊天室已關閉",
+    };
+  }
+
+  if (rooms.state === "expired" || Date.now() >= room.expiresAt) {
+    return {
+      success: false,
+      message: "聊天室已過期",
     };
   }
 
