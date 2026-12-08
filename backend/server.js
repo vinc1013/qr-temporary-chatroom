@@ -191,7 +191,7 @@ function validateRoom(roomId) {
     };
   }
 
-  if (rooms.state === "expired" || Date.now() >= room.expiresAt) {
+  if (room.state === "expired" || Date.now() >= room.expiresAt) {
     return {
       success: false,
       message: "聊天室已過期",

@@ -73,7 +73,12 @@ closeButton.addEventListener("click", () => {
 });
 
 function updateChatVisibility() {
-  if (roomValidationStatus === "success" && isRoomJoined) {
+  if (
+    roomValidationStatus === "success" &&
+    isRoomJoined &&
+    !roomExpired &&
+    !roomClosed
+  ) {
     chatContainer.hidden = false;
     errorContainer.hidden = true;
     console.log("可以顯示聊天室");
@@ -89,10 +94,6 @@ socket.on("connect", async () => {
   isRoomJoined = false;
   updateChatVisibility();
   console.log("前端 Socket.IO 連線成功");
-
-  if (!roomId || roomExpired || roomClosed) {
-    return;
-  }
 
   if (!roomId || roomExpired || roomClosed) {
     console.log("網址缺少聊天室 ID，或聊天室已失效，請停止加入");
@@ -148,6 +149,10 @@ function handleRoomClosed() {
   roomValidationStatus = "error";
 
   if (countdownTimer !== null) {
+    clearTimeout(countdownTimer);
+    countdownTimer = null;
+  }
+  if (expirationRetryTimer !== null) {
     clearTimeout(expirationRetryTimer);
     expirationRetryTimer = null;
   }
@@ -469,7 +474,7 @@ async function verifyRoomExpiration() {
   } finally {
     isVerifyingExpiration = false;
 
-    if (!roomExpired && roomClosed && expirationRetryTimer === null) {
+    if (!roomExpired && !roomClosed && expirationRetryTimer === null) {
       expirationRetryTimer = setTimeout(() => {
         expirationRetryTimer = null;
         verifyRoomExpiration();
