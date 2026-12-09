@@ -13,6 +13,8 @@ const message = document.querySelector("#message");
 const messages = document.querySelector(".messages");
 const params = new URLSearchParams(window.location.search);
 const roomId = params.get("roomId");
+const guestStorageKey = `chat:guest:${roomId}`;
+const resumeStorageKey = `chat:resume:${roomId}`;
 const chatContainer = document.querySelector("#chat-container");
 const errorContainer = document.querySelector("#error-container");
 const errorMessage = document.querySelector("#error-message");
@@ -21,6 +23,8 @@ const onlineCount = document.querySelector("#onlineCount");
 const remainingTime = document.querySelector("#remainingTime");
 const socket = io();
 
+let guestId = roomId ? sessionStorage.getItem(guestStorageKey) : null;
+let resumeToken = roomId ? sessionStorage.getItem(resumeStorageKey) : null;
 let isRoomJoined = false;
 let roomValidationStatus = "pending";
 let hasShownTutorial = false;
@@ -110,34 +114,49 @@ socket.on("connect", async () => {
     return;
   }
 
-  socket.timeout(5000).emit("room:join", { roomId }, (err, response) => {
-    if (err) {
-      isRoomJoined = false;
+  socket
+    .timeout(5000)
+    .emit("room:join", { roomId, guestId, resumeToken }, (err, response) => {
+      if (err) {
+        isRoomJoined = false;
+        updateChatVisibility();
+        errorMessage.textContent = "加入聊天室逾時，請重新整理後再試";
+        errorContainer.hidden = false;
+        console.log("加入聊天室 ACK 逾時");
+        return;
+      }
+      console.log("加入聊天室的 ACK：", response);
+      if (!response.success) {
+        isRoomJoined = false;
+        updateChatVisibility();
+        console.log("加入失敗", response.message);
+        errorMessage.textContent = response.message;
+        errorContainer.hidden = false;
+        return;
+      }
+      guestId = response.guestId;
+      resumeToken = response.resumeToken;
+
+      sessionStorage.setItem(guestStorageKey, guestId);
+      sessionStorage.setItem(resumeStorageKey, resumeToken);
+
+      isRoomJoined = true;
       updateChatVisibility();
-      errorMessage.textContent = "加入聊天室逾時，請重新整理後再試";
-      errorContainer.hidden = false;
-      console.log("加入聊天室 ACK 逾時");
-      return;
-    }
-    console.log("加入聊天室的 ACK：", response);
-    if (!response.success) {
-      isRoomJoined = false;
-      updateChatVisibility();
-      console.log("加入失敗", response.message);
-      errorMessage.textContent = response.message;
-      errorContainer.hidden = false;
-      return;
-    }
-    isRoomJoined = true;
-    updateChatVisibility();
-    if (!hasShownTutorial) {
-      hasShownTutorial = true;
-      showTutorial();
-    }
-    console.log("目前加入聊天室狀態：", isRoomJoined);
-    console.log("加入成功", response.message);
-  });
+      if (!hasShownTutorial) {
+        hasShownTutorial = true;
+        showTutorial();
+      }
+      console.log("目前加入聊天室狀態：", isRoomJoined);
+      console.log("加入成功", response.message);
+    });
 });
+
+function clearGuestIdentity() {
+  guestId = null;
+  resumeToken = null;
+  sessionStorage.removeItem(guestStorageKey);
+  sessionStorage.removeItem(resumeStorageKey);
+}
 
 function handleRoomClosed() {
   if (roomExpired || roomClosed) {
@@ -147,6 +166,7 @@ function handleRoomClosed() {
   roomClosed = true;
   isRoomJoined = false;
   roomValidationStatus = "error";
+  clearGuestIdentity();
 
   if (countdownTimer !== null) {
     clearTimeout(countdownTimer);
@@ -179,6 +199,7 @@ function handleRoomExpired() {
   roomExpired = true;
   isRoomJoined = false;
   roomValidationStatus = "error";
+  clearGuestIdentity();
 
   if (countdownTimer !== null) {
     clearInterval(countdownTimer);
@@ -245,7 +266,7 @@ socket.on("connect_error", (err) => {
 
 socket.on("message:receive", (data) => {
   console.log("收到聊天室訊息：", data);
-  const isSelf = data.senderId === socket.id;
+  const isSelf = data.senderId === guestId;
   renderMessage({
     sender: isSelf ? "我" : "訪客",
     text: data.text,
