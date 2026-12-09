@@ -4,6 +4,7 @@ const { Server } = require("socket.io");
 const { randomUUID } = require("node:crypto");
 const cors = require("cors");
 const path = require("node:path");
+const { send } = require("node:process");
 const app = express();
 app.use(express.static(path.join(__dirname, "..")));
 app.use(
@@ -55,6 +56,7 @@ io.on("connection", (socket) => {
     socket.join(roomId);
     joinedRoomId = roomId;
     socket.data.guestId = guest.guestId;
+    socket.data.guestNumber = guest.guestNumber;
 
     io.to(roomId).emit("room:count", {
       count: io.sockets.adapter.rooms.get(roomId)?.size ?? 0,
@@ -66,6 +68,7 @@ io.on("connection", (socket) => {
         message: "成功加入聊天室",
         guestId: guest.guestId,
         resumeToken: guest.resumeToken,
+        guestNumber: guest.guestNumber,
       });
     }
   });
@@ -119,6 +122,7 @@ io.on("connection", (socket) => {
       roomId,
       text,
       senderId: socket.data.guestId,
+      senderNumber: socket.data.guestNumber,
     });
     if (typeof callback === "function") {
       callback({ success: true });
@@ -226,10 +230,12 @@ function getOrCreateGuest(roomId, requestedGuestId, requestedResumeToken) {
   }
 
   const guestId = randomUUID();
+  const guestNumber = guests.size + 1;
 
   const guest = {
     guestId: guestId,
     resumeToken: randomUUID(),
+    guestNumber: guestNumber,
   };
 
   guests.set(guestId, guest);

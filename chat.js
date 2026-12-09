@@ -25,6 +25,7 @@ const socket = io();
 
 let guestId = roomId ? sessionStorage.getItem(guestStorageKey) : null;
 let resumeToken = roomId ? sessionStorage.getItem(resumeStorageKey) : null;
+let guestNumber = null;
 let isRoomJoined = false;
 let roomValidationStatus = "pending";
 let hasShownTutorial = false;
@@ -136,6 +137,7 @@ socket.on("connect", async () => {
       }
       guestId = response.guestId;
       resumeToken = response.resumeToken;
+      guestNumber = response.guestNumber;
 
       sessionStorage.setItem(guestStorageKey, guestId);
       sessionStorage.setItem(resumeStorageKey, resumeToken);
@@ -154,6 +156,7 @@ socket.on("connect", async () => {
 function clearGuestIdentity() {
   guestId = null;
   resumeToken = null;
+  guestNumber = null;
   sessionStorage.removeItem(guestStorageKey);
   sessionStorage.removeItem(resumeStorageKey);
 }
@@ -265,10 +268,9 @@ socket.on("connect_error", (err) => {
 });
 
 socket.on("message:receive", (data) => {
-  console.log("收到聊天室訊息：", data);
   const isSelf = data.senderId === guestId;
   renderMessage({
-    sender: isSelf ? "我" : "訪客",
+    sender: isSelf ? "我" : `訪客 ${data.senderNumber}`,
     text: data.text,
     isSelf: isSelf,
     time: new Date().toLocaleTimeString("zh-TW", {
