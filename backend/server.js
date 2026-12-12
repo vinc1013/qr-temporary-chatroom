@@ -5,6 +5,8 @@ const { randomUUID } = require("node:crypto");
 const cors = require("cors");
 const path = require("node:path");
 const { send } = require("node:process");
+const test = require("node:test");
+const { create } = require("node:domain");
 const app = express();
 app.use(express.static(path.join(__dirname, "..")));
 app.use(
@@ -38,6 +40,18 @@ io.on("connection", (socket) => {
       }
       return;
     }
+
+    const messages = roomMessages.get(roomId);
+    if (!Array.isArray(messages)) {
+      if (typeof ack === "function") {
+        ack({
+          success: false,
+          message: "無法取得歷史紀錄",
+        });
+      }
+      return;
+    }
+
     const guest = getOrCreateGuest(
       roomId,
       requestedGuestId,
@@ -69,6 +83,7 @@ io.on("connection", (socket) => {
         guestId: guest.guestId,
         resumeToken: guest.resumeToken,
         guestNumber: guest.guestNumber,
+        messages: messages,
       });
     }
   });
@@ -118,12 +133,28 @@ io.on("connection", (socket) => {
       }
       return;
     }
-    io.to(roomId).emit("message:receive", {
-      roomId,
-      text,
+    const message = {
+      messageId: randomUUID(),
+      roomId: roomId,
+      text: data.text,
       senderId: socket.data.guestId,
       senderNumber: socket.data.guestNumber,
-    });
+      createdAt: Date.now(),
+    };
+    const messages = roomMessages.get(roomId);
+    if (!Array.isArray(messages)) {
+      console.error("找不到訊息紀錄");
+      if (typeof callback === "function") {
+        callback({
+          success: false,
+          message: "找不到訊息紀錄",
+        });
+      }
+      return;
+    }
+    messages.push(message);
+
+    io.to(roomId).emit("message:receive", message);
     if (typeof callback === "function") {
       callback({ success: true });
     }
@@ -157,6 +188,7 @@ io.on("connection", (socket) => {
     const room = result.room;
     room.state = "closed";
     roomGuests.delete(roomId);
+    roomMessages.delete(roomId);
 
     io.to(roomId).emit("room:closed", {
       roomId,
@@ -183,6 +215,7 @@ io.on("connection", (socket) => {
 
 const rooms = new Map();
 const roomGuests = new Map();
+const roomMessages = new Map();
 
 const PORT = 3000;
 
@@ -260,6 +293,7 @@ function expireRoom(roomId) {
 
   room.state = "expired";
   roomGuests.delete(roomId);
+  roomMessages.delete(roomId);
 
   io.to(roomId).emit("room:expired", {
     roomId,
@@ -297,6 +331,7 @@ app.post("/rooms", (req, res) => {
     state: "active",
   };
   rooms.set(room.roomId, room);
+  roomMessages.set(roomId, []);
   roomGuests.set(roomId, new Map());
 
   scheduleRoomExpiration(roomId);

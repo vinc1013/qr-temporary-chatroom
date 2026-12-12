@@ -15,6 +15,7 @@ const params = new URLSearchParams(window.location.search);
 const roomId = params.get("roomId");
 const guestStorageKey = `chat:guest:${roomId}`;
 const resumeStorageKey = `chat:resume:${roomId}`;
+const renderedMessageIds = new Set();
 const chatContainer = document.querySelector("#chat-container");
 const errorContainer = document.querySelector("#error-container");
 const errorMessage = document.querySelector("#error-message");
@@ -142,6 +143,13 @@ socket.on("connect", async () => {
       sessionStorage.setItem(guestStorageKey, guestId);
       sessionStorage.setItem(resumeStorageKey, resumeToken);
 
+      const historyMessages = Array.isArray(response.messages)
+        ? response.messages
+        : [];
+      historyMessages.forEach((message) => {
+        renderServerMessage(message);
+      });
+
       isRoomJoined = true;
       updateChatVisibility();
       if (!hasShownTutorial) {
@@ -159,6 +167,7 @@ function clearGuestIdentity() {
   guestNumber = null;
   sessionStorage.removeItem(guestStorageKey);
   sessionStorage.removeItem(resumeStorageKey);
+  renderedMessageIds.clear();
 }
 
 function handleRoomClosed() {
@@ -268,17 +277,7 @@ socket.on("connect_error", (err) => {
 });
 
 socket.on("message:receive", (data) => {
-  const isSelf = data.senderId === guestId;
-  renderMessage({
-    sender: isSelf ? "我" : `訪客 ${data.senderNumber}`,
-    text: data.text,
-    isSelf: isSelf,
-    time: new Date().toLocaleTimeString("zh-TW", {
-      hour: "2-digit",
-      minute: "2-digit",
-      hourCycle: "h23",
-    }),
-  });
+  renderServerMessage(data);
 });
 
 const tutorials = [
@@ -532,6 +531,34 @@ function renderMessage(data) {
   messages.append(newMessage);
   messages.scrollTop = messages.scrollHeight;
 }
+
+function renderServerMessage(message) {
+  if (roomClosed || roomExpired) {
+    return;
+  }
+  if (
+    typeof message?.messageId !== "string" ||
+    message.messageId.trim() === ""
+  ) {
+    return;
+  }
+  if (renderedMessageIds.has(message.messageId)) {
+    return;
+  }
+  const isSelf = message.senderId === guestId;
+  renderMessage({
+    sender: isSelf ? "我" : `訪客 ${message.senderNumber}`,
+    text: message.text,
+    isSelf: isSelf,
+    time: new Date(message.createdAt).toLocaleTimeString("zh-TW", {
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+    }),
+  });
+  renderedMessageIds.add(message.messageId);
+}
+
 let isSending = false;
 if (messageForm) {
   messageForm.addEventListener("submit", (event) => {
