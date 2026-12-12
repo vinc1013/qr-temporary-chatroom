@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Chat Room</title>
+    <link rel="stylesheet" href="chat.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/gh/iconoir-icons/iconoir@main/css/iconoir.css"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&family=Chiron+GoRound+TC:wght@200..900&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/gh/iconoir-icons/iconoir@main/css/iconoir.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/gh/iconoir-icons/iconoir@main/css/iconoir.css"
+    />
+    <script src="/socket.io/socket.io.js"></script>
+    <script defer src="chat.js"></script>
+  </head>
+  <body>
+    <div id="chat-container" hidden>
+      <header>
+        <div class="logo">
+          <h1>Chatroom</h1>
+          <button type="submit" class="close-btn" aria-label="關閉">
+            <i class="iconoir-xmark-circle-solid" aria-hidden="true"></i>
+          </button>
+        </div>
+      </header>
+      <main>
+        <section class="information">
+          <div class="chat-info">
+            <p class="online">
+              <i class="iconoir-community"></i>
+              <span id="onlineCount">-- 人在線</span>
+            </p>
+            <p class="remaining-time">
+              <i class="iconoir-hourglass"></i>
+              剩餘 <span id="remainingTime">--:--</span>
+            </p>
+          </div>
+        </section>
+        <section class="messages">
+          <article class="message self">
+            <p class="message-text">Hello</p>
+          </article>
+        </section>
+        <div>
+          <form class="message-form">
+            <label for="message" class="visually">輸入訊息</label>
+            <input
+              type="text"
+              id="message"
+              name="message"
+              placeholder="輸入訊息..."
+            />
+            <button type="submit" class="sub-btn" aria-label="傳送">
+              <i class="iconoir-telegram" aria-hidden="true"></i>
+            </button>
+          </form>
+        </div>
+      </main>
+      <footer>
+        <p>&copy; 2026 QR Chatroom</p>
+      </footer>
+    </div>
+    <div class="overlay" hidden></div>
+    <div class="tooltip" hidden>
+      <h2 id="tutorial-title">聊天室狀態</h2>
+      <p id="tutorial-description">
+        這裡可以查看目前在線人數與剩餘時間。 聊天室最多保留 60 分鐘
+      </p>
+      <div class="actions">
+        <span id="tutorial-progress">1 / 4</span>
+        <button id="tutorial-next" type="button">下一步</button>
+      </div>
+    </div>
+
+    <section id="error-container" hidden>
+      <div class="error-card">
+        <i class="iconoir-bubble-xmark"></i>
+        <h2>無法進去聊天室</h2>
+        <p id="error-message"></p>
+        <a href="./index.html">返回首頁</a>
+      </div>
+    </section>
+
+    <dialog id="recall-menu" class="recall-menu">
+      <i class="iconoir-reply"></i>
+      <button id="recall-message-btn" class="recall-message-btn">
+        收回訊息
+      </button>
+    </dialog>
+  </body>
+</html>

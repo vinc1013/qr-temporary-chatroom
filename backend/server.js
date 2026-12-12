@@ -2,25 +2,14 @@ const express = require("express");
 const http = require("http");
 const { Server } = require("socket.io");
 const { randomUUID } = require("node:crypto");
-const cors = require("cors");
 const path = require("node:path");
 const { send } = require("node:process");
 const test = require("node:test");
 const { create } = require("node:domain");
 const app = express();
-app.use(express.static(path.join(__dirname, "..")));
-app.use(
-  cors({
-    origin: "http://127.0.0.1:5500",
-  }),
-);
-
+app.use(express.static(path.join(__dirname, "..", "public")));
 const server = http.createServer(app);
-const io = new Server(server, {
-  cors: {
-    origin: "http://127.0.0.1:5500",
-  },
-});
+const io = new Server(server);
 
 io.on("connection", (socket) => {
   let joinedRoomId = null;
@@ -159,6 +148,85 @@ io.on("connection", (socket) => {
       callback({ success: true });
     }
   });
+  socket.on("message:recall", (data, callback) => {
+    const roomId = data?.roomId;
+    const messageId = data?.messageId;
+    const result = validateRoom(roomId);
+
+    if (!result.success) {
+      if (typeof callback === "function") {
+        callback({
+          success: false,
+          message: result.message,
+        });
+      }
+      return;
+    }
+    if (joinedRoomId !== roomId) {
+      if (typeof callback === "function") {
+        callback({
+          success: false,
+          message: "尚未加入指定聊天室",
+        });
+      }
+      return;
+    }
+    if (!socket.data.guestId) {
+      if (typeof callback === "function") {
+        callback({
+          success: false,
+          message: "無法取得訪客身份",
+        });
+      }
+      return;
+    }
+    const messages = roomMessages.get(roomId);
+    if (!Array.isArray(messages)) {
+      if (typeof callback === "function") {
+        callback({
+          success: false,
+          message: "無法取得歷史訊息",
+        });
+      }
+      return;
+    }
+    const targetMessage = messages.find((message) => {
+      return message.messageId === messageId;
+    });
+    if (!targetMessage) {
+      if (typeof callback === "function") {
+        callback({
+          success: false,
+          message: "找不到指定訊息",
+        });
+      }
+      return;
+    }
+    if (targetMessage.senderId !== socket.data.guestId) {
+      if (typeof callback === "function") {
+        callback({
+          success: false,
+          message: "只能收回自己的訊息",
+        });
+      }
+      return;
+    }
+    //使用 filter() 建立新的歷史訊息陣列，再透過 Map.set() 更新指定聊天室的資料。
+    const updatedMessages = messages.filter((message) => {
+      return message.messageId !== messageId;
+    });
+    roomMessages.set(roomId, updatedMessages);
+    //廣播訊息收回事件
+    io.to(roomId).emit("message:recalled", {
+      roomId,
+      messageId,
+    });
+    if (typeof callback === "function") {
+      callback({
+        success: true,
+      });
+    }
+  });
 
   socket.on("room:close", (data, ack) => {
     const roomId = data?.roomId;
@@ -217,7 +285,7 @@ const rooms = new Map();
 const roomGuests = new Map();
 const roomMessages = new Map();
 
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
 
 function validateRoom(roomId) {
   const room = rooms.get(roomId);

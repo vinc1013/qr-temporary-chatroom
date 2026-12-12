@@ -1,0 +1,351 @@
+* {
+  box-sizing: border-box;
+  font-family: "Chiron GoRound TC", sans-serif;
+}
+#chat-container {
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  height: 100dvh;
+}
+[hidden] {
+  display: none !important;
+}
+body {
+  margin: 0;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background-color: #f7f7f2;
+}
+.chiron-goround-tc {
+  font-optical-sizing: auto;
+  font-weight: weight;
+  font-style: normal;
+}
+header {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 70px;
+  color: white;
+  background-color: #002fa7;
+  box-shadow: 0 4px 7px rgba(23, 35, 60, 0.37);
+}
+main {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+footer {
+  display: flex;
+  flex-direction: column;
+}
+.logo {
+  display: flex;
+  margin: 0;
+  font-size: 20px;
+  font-weight: bold;
+}
+.close-btn {
+  position: absolute;
+  right: 15px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: #002fa7;
+  border: none;
+  cursor: pointer;
+}
+.iconoir-xmark-circle-solid {
+  font-size: 30px;
+  color: white;
+}
+.iconoir-xmark-circle-solid:active {
+  color: rgb(245, 187, 78);
+}
+.chat-info {
+  position: relative;
+  display: flex;
+  align-items: center;
+  color: #17233c;
+  font-size: 17px;
+  font-weight: 400;
+  background-color: #ffffff;
+  border: 4px solid #ffffff;
+  margin: 20px;
+  padding: 0 20px 0 20px;
+  border-radius: 30px;
+}
+.online {
+  display: flex;
+  flex: 1;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  border-right: 3px solid #17233c;
+}
+.remaining-time {
+  display: flex;
+  flex: 1;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+}
+.iconoir-community,
+.iconoir-hourglass {
+  font-size: 20px;
+}
+.messages {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+.message {
+  max-width: 80%;
+  min-width: 0;
+  flex-shrink: 0;
+}
+.message:first-child {
+  margin-top: auto;
+}
+.sender {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 0;
+}
+.message.other .sender {
+  display: flex;
+  justify-content: left;
+  gap: 5px;
+}
+.message.self .sender {
+  display: flex;
+  justify-content: right;
+  gap: 5px;
+}
+.message-text {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 20px;
+  overflow-wrap: anywhere;
+  width: fit-content;
+  max-width: 100%;
+  white-space: normal;
+  /* min-width: 0; */
+}
+.message.other {
+  align-self: flex-start;
+  padding-left: 10px;
+}
+.message.other .message-text {
+  width: auto;
+  padding: 10px 8px;
+  background-color: #e8ecf5;
+  color: #17233c;
+}
+.message.self {
+  align-self: flex-end;
+  padding-right: 10px;
+  background-color: none;
+  color: #17233c;
+}
+.message.self .message-text {
+  color: #ffffff;
+  background-color: #002fa7;
+  width: auto;
+  padding: 10px 8px;
+}
+
+.message-form {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  background-color: #ffffff;
+  height: 60px;
+  box-shadow: 0 5px 15px rgb(160, 181, 201);
+  margin-top: 10px;
+}
+
+.message-form input {
+  flex: 1;
+  background-color: #f7f7f2;
+  border: 1px solid #f7f7f2;
+  border-radius: 20px;
+  margin: 5px 0 5px 5px;
+  height: 36px;
+  text-align: start;
+  padding-left: 20px;
+}
+
+.message-form button {
+  color: #ffffff;
+  background-color: #002fa7;
+  border: none;
+  border-radius: 50%;
+  margin: 0 10px 0 0;
+  height: 30px;
+  cursor: pointer;
+}
+.iconoir-telegram {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 25px;
+}
+.visually {
+  display: none;
+}
+footer {
+  display: flex;
+  text-align: start;
+  justify-content: center;
+  margin: 10px 0;
+  padding-left: 10px;
+  font-family: "Chiron GoRound TC", sans-serif;
+  height: 20px;
+}
+.overlay {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  left: 0;
+  background-color: rgba(0, 0, 0, 0.8);
+  z-index: 100;
+}
+.tooltip {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 102;
+  width: min(90%, 360px);
+  padding: 20px;
+  border-radius: 16px;
+  background-color: #f7f7f2;
+  color: black;
+  font-size: 20px;
+}
+.actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #f7f7f2;
+}
+.actions button {
+  background-color: #002fa7;
+  color: #ffffff;
+  border-radius: 10px;
+  border: 2px solid #002fa7;
+  font-size: 15px;
+  padding: 10px;
+}
+
+.message-body {
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: flex-end;
+  gap: 5px;
+}
+.message.self .message-body {
+  flex-direction: row;
+}
+
+.message.other .message-body {
+  flex-direction: row-reverse;
+}
+.time {
+  flex-shrink: 0;
+  white-space: nowrap;
+  font-size: 12px;
+}
+.tutorial-active {
+  position: relative;
+  z-index: 101;
+}
+#error-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  min-height: 100dvh;
+  font-family: "Chiron GoRound TC", sans-serif;
+  background-color: #f7f7f2;
+}
+.error-card {
+  display: flex;
+  flex-direction: column;
+  background-color: #ffffff;
+  border: 2px solid #ffffff;
+  padding: 100px;
+  border-radius: 20px;
+}
+.iconoir-bubble-xmark {
+  font-size: 80px;
+  color: brown;
+  margin-bottom: 20px;
+}
+.error-card h2 {
+  font-size: 30px;
+}
+.error-card p {
+  font-size: 25px;
+  font-weight: bolder;
+}
+.error-card a {
+  display: flex;
+  flex-direction: column;
+  text-align: center;
+  text-decoration: none;
+  font-size: 20px;
+  margin-top: 20px;
+  border: 2px solid #002fa7;
+  border-radius: 20px;
+  padding: 10px 15px;
+  background-color: #002fa7;
+  color: white;
+}
+.error-card a:active {
+  background-color: rgb(245, 187, 78);
+}
+
+.recall-menu {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  font-family: "Chiron GoRound TC", sans-serif;
+  background-color: #e8ecf5;
+  border: 1px solid #ffffff;
+  border-radius: 10px;
+  padding: 4px;
+}
+.recall-menu[open] {
+  display: flex;
+  flex-direction: row;
+  gap: 2px;
+}
+.recall-menu::backdrop {
+  background-color: transparent;
+}
+.recall-message-btn {
+  border: none;
+  color: #17233c;
+  font-family: "Chiron GoRound TC", sans-serif;
+  background-color: none;
+}
+.iconoir-reply {
+  color: #17233c;
+}
+.close-btn.tutorial-active {
+  position: absolute;
+  z-index: 101;
+}
