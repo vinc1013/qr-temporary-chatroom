@@ -176,25 +176,41 @@ footer {
   padding: 0 10px;
 }
 
+@media (max-width: 767px) {
+  .logo a {
+    font-size: 30px;
+    white-space: nowrap;
+  }
+
+  .navbar a {
+    font-size: 10px;
+    white-space: nowrap;
+  }
+}
+
 @media (min-width: 768px) {
   .home {
     flex-direction: row-reverse;
     gap: 40px;
   }
+
   .content {
     flex: 1;
     min-width: 0;
   }
+
   .carousel {
     flex: 1;
     min-width: 0;
   }
-}
-@media (max-width: 376px) {
+
   .logo a {
     font-size: 30px;
+    white-space: nowrap;
   }
+
   .navbar a {
     font-size: 12px;
+    white-space: nowrap;
   }
 }

@@ -521,77 +521,33 @@ let recallAnchor = null;
 
 function openRecallMenu(messageId, messageBubble) {
   selectedMessageId = messageId;
-  recallAnchor = messageBubble;
-
   recallMenu.showModal();
 
-  requestAnimationFrame(positionRecallMenu);
-}
-
-function positionRecallMenu() {
-  if (!recallMenu.open || !recallAnchor?.isConnected) {
-    return;
-  }
-
-  const rect = recallAnchor.getBoundingClientRect();
+  const rect = messageBubble.getBoundingClientRect();
   const gap = 5;
 
-  const viewport = window.visualViewport;
-  const viewportLeft = viewport?.offsetLeft ?? 0;
-  const viewportTop = viewport?.offsetTop ?? 0;
-  const viewportWidth = viewport?.width ?? window.innerWidth;
-  const viewportHeight = viewport?.height ?? window.innerHeight;
+  recallMenu.style.top = `${Math.max(
+    0,
+    rect.top - recallMenu.offsetHeight - gap,
+  )}px`;
 
-  const menuWidth = recallMenu.offsetWidth;
-  const menuHeight = recallMenu.offsetHeight;
-
-  const left = Math.max(
-    viewportLeft,
-    Math.min(rect.right - menuWidth, viewportLeft + viewportWidth - menuWidth),
-  );
-
-  let top = rect.top - menuHeight - gap;
-
-  if (top < viewportTop) {
-    top = rect.bottom + gap;
-  }
-
-  top = Math.max(
-    viewportTop,
-    Math.min(top, viewportTop + viewportHeight - menuHeight),
-  );
-
-  recallMenu.style.left = `${left}px`;
-  recallMenu.style.top = `${top}px`;
+  recallMenu.style.left = `${Math.max(
+    0,
+    rect.right - recallMenu.offsetWidth,
+  )}px`;
 }
+
 function closeRecallMenu() {
   recallMenu.close();
   selectedMessageId = null;
-  recallAnchor = null;
 }
 
 // 負責替指定的訊息綁定點擊功能
-// function bindMessageClick(messageElement, messageBubble) {
-//   messageBubble.addEventListener("click", (event) => {
-//     event.stopPropagation();
-
-//     openRecallMenu(messageElement.dataset.messageId, messageBubble);
-//   });
-// }
 function bindMessageClick(messageElement, messageBubble) {
   messageBubble.addEventListener("click", (event) => {
     event.stopPropagation();
 
-    console.log("成功點擊訊息");
-    console.log("訊息 ID：", messageElement.dataset.messageId);
-
     openRecallMenu(messageElement.dataset.messageId, messageBubble);
-
-    console.log("選單是否開啟：", recallMenu.open);
-
-    setTimeout(() => {
-      console.log("100ms 後選單狀態：", recallMenu.open);
-    }, 100);
   });
 }
 
@@ -744,25 +700,3 @@ recallMessageBtn.addEventListener("click", () => {
     },
   );
 });
-
-function updateChatViewport() {
-  const viewport = window.visualViewport;
-
-  if (!viewport || viewport.scale !== 1) {
-    return;
-  }
-
-  document.documentElement.style.setProperty(
-    "--chat-height",
-    `${viewport.height}px`,
-  );
-
-  document.documentElement.style.setProperty(
-    "--chat-top",
-    `${viewport.offsetTop}px`,
-  );
-
-  if (recallMenu.open) {
-    requestAnimationFrame(positionRecallMenu);
-  }
-}

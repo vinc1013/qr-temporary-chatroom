@@ -439,10 +439,8 @@ footer {
   }
   #chat-container {
     position: fixed;
-    top: var(--chat-top, 0px);
-    left: 0;
-    right: 0;
-    height: var(--chat-height, 100dvh);
+    inset: 0;
+    height: 100dvh;
     overflow: hidden;
   }
   #chat-container footer {
