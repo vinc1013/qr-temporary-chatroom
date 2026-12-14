@@ -303,7 +303,7 @@ const tutorials = [
   },
   {
     title: "收回訊息",
-    description: "長按自己發送的訊息，可以選擇收回",
+    description: "點擊自己發送的訊息，可以選擇收回",
   },
   {
     title: "關閉聊天室",
@@ -537,47 +537,10 @@ function closeRecallMenu() {
   selectedMessageId = null;
 }
 
-//負責替指定的訊息綁定長按功能
-function bindMessageLongPress(messageElement, messageBubble) {
-  let timer = null;
-  let startX = 0;
-  let startY = 0;
-
-  //建立取消長按的函式
-  function cancelLongPress() {
-    clearTimeout(timer);
-    timer = null;
-  }
-  messageBubble.addEventListener("pointerdown", (event) => {
-    //isPrimary 主要用來區分同一種指標類型中的主要指標與其他指標
-    if (!event.isPrimary || event.button !== 0) {
-      return;
-    }
-
-    cancelLongPress();
-
-    startX = event.clientX;
-    startY = event.clientY;
-
-    timer = setTimeout(() => {
-      openRecallMenu(messageElement.dataset.messageId, messageBubble);
-      timer = null;
-    }, 500);
-  });
-  messageBubble.addEventListener("pointermove", (event) => {
-    const distance = Math.hypot(event.clientX - startX, event.clientY - startY);
-    //判斷使用者到底是在長按訊息，還是在滑動聊天室
-    if (distance > 10) {
-      cancelLongPress();
-    }
-  });
-
-  messageBubble.addEventListener("pointerup", cancelLongPress);
-  messageBubble.addEventListener("pointerleave", cancelLongPress);
-  messageBubble.addEventListener("pointercancel", cancelLongPress);
-
-  messageBubble.addEventListener("contextmenu", (event) => {
-    event.preventDefault();
+// 負責替指定的訊息綁定點擊功能
+function bindMessageClick(messageElement, messageBubble) {
+  messageBubble.addEventListener("click", () => {
+    openRecallMenu(messageElement.dataset.messageId, messageBubble);
   });
 }
 
@@ -606,7 +569,7 @@ function renderMessage(data) {
   messageBody.classList.add("message-body");
   time.classList.add("time");
   if (data.isSelf === true && data.messageId) {
-    bindMessageLongPress(newMessage, messageText);
+    bindMessageClick(newMessage, messageText);
   }
   messages.append(newMessage);
   messages.scrollTop = messages.scrollHeight;
@@ -730,3 +693,29 @@ recallMessageBtn.addEventListener("click", () => {
     },
   );
 });
+
+function updateChatViewport() {
+  const viewport = window.visualViewport;
+
+  if (!viewport || viewport.scale !== 1) {
+    return;
+  }
+
+  document.documentElement.style.setProperty(
+    "--chat-height",
+    `${viewport.height}px`,
+  );
+
+  document.documentElement.style.setProperty(
+    "--chat-top",
+    `${viewport.offsetTop}px`,
+  );
+}
+
+if (window.visualViewport) {
+  window.visualViewport.addEventListener("resize", updateChatViewport);
+
+  window.visualViewport.addEventListener("scroll", updateChatViewport);
+
+  updateChatViewport();
+}

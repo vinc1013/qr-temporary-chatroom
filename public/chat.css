@@ -440,4 +440,19 @@ footer {
   #chat-container footer {
     display: none;
   }
+  .message.self .message-text {
+    cursor: pointer;
+  }
+
+  .recall-menu {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .tooltip {
+    font-size: 15px;
+  }
+  .actions button {
+    font-size: 10px;
+  }
 }

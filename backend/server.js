@@ -426,5 +426,5 @@ app.get("/rooms/:roomId", (req, res) => {
 });
 
 server.listen(PORT, () => {
-  console.log(`伺服器已啟動：http://localhost:${PORT}`);
+  console.log(`伺服器已啟動：${PORT}`);
 });
