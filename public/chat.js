@@ -517,30 +517,81 @@ async function verifyRoomExpiration() {
   }
 }
 
+let recallAnchor = null;
+
 function openRecallMenu(messageId, messageBubble) {
   selectedMessageId = messageId;
+  recallAnchor = messageBubble;
+
   recallMenu.showModal();
-  const rect = messageBubble.getBoundingClientRect();
-  const gap = 3;
-  const offsetX = 25;
 
-  recallMenu.style.top = `${Math.max(
-    0,
-    rect.top - recallMenu.offsetHeight - gap,
-  )}px`;
-
-  recallMenu.style.left = `${Math.max(0, rect.left - offsetX)}px`;
+  requestAnimationFrame(positionRecallMenu);
 }
 
+function positionRecallMenu() {
+  if (!recallMenu.open || !recallAnchor?.isConnected) {
+    return;
+  }
+
+  const rect = recallAnchor.getBoundingClientRect();
+  const gap = 5;
+
+  const viewport = window.visualViewport;
+  const viewportLeft = viewport?.offsetLeft ?? 0;
+  const viewportTop = viewport?.offsetTop ?? 0;
+  const viewportWidth = viewport?.width ?? window.innerWidth;
+  const viewportHeight = viewport?.height ?? window.innerHeight;
+
+  const menuWidth = recallMenu.offsetWidth;
+  const menuHeight = recallMenu.offsetHeight;
+
+  const left = Math.max(
+    viewportLeft,
+    Math.min(rect.right - menuWidth, viewportLeft + viewportWidth - menuWidth),
+  );
+
+  let top = rect.top - menuHeight - gap;
+
+  if (top < viewportTop) {
+    top = rect.bottom + gap;
+  }
+
+  top = Math.max(
+    viewportTop,
+    Math.min(top, viewportTop + viewportHeight - menuHeight),
+  );
+
+  recallMenu.style.left = `${left}px`;
+  recallMenu.style.top = `${top}px`;
+}
 function closeRecallMenu() {
   recallMenu.close();
   selectedMessageId = null;
+  recallAnchor = null;
 }
 
 // 負責替指定的訊息綁定點擊功能
+// function bindMessageClick(messageElement, messageBubble) {
+//   messageBubble.addEventListener("click", (event) => {
+//     event.stopPropagation();
+
+//     openRecallMenu(messageElement.dataset.messageId, messageBubble);
+//   });
+// }
 function bindMessageClick(messageElement, messageBubble) {
-  messageBubble.addEventListener("click", () => {
+  messageBubble.addEventListener("click", (event) => {
+    event.stopPropagation();
+
+    console.log("成功點擊訊息");
+    console.log("訊息 ID：", messageElement.dataset.messageId);
+
     openRecallMenu(messageElement.dataset.messageId, messageBubble);
+
+    console.log("選單是否開啟：", recallMenu.open);
+
+    setTimeout(() => {
+      console.log("100ms 後選單狀態：", recallMenu.open);
+    }, 100);
   });
 }
 
@@ -710,12 +761,8 @@ function updateChatViewport() {
     "--chat-top",
     `${viewport.offsetTop}px`,
   );
-}
 
-if (window.visualViewport) {
-  window.visualViewport.addEventListener("resize", updateChatViewport);
-
-  window.visualViewport.addEventListener("scroll", updateChatViewport);
-
-  updateChatViewport();
+  if (recallMenu.open) {
+    requestAnimationFrame(positionRecallMenu);
+  }
 }
