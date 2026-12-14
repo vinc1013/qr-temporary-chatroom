@@ -14,19 +14,53 @@ enterBtn.addEventListener("click", () => {
   window.location.href = currentInviteUrl;
 });
 
-saveBtn.addEventListener("click", () => {
+saveBtn.addEventListener("click", async () => {
   const qrCanvas = document.querySelector("#qr-code canvas");
+
   if (!qrCanvas) {
+    alert("找不到 QR Code 圖片");
     return;
   }
+
   const imageUrl = qrCanvas.toDataURL("image/png");
 
+  const base64 = imageUrl.split(",")[1];
+
+  const bytes = Uint8Array.from(atob(base64), (char) => char.charCodeAt(0));
+
+  const file = new File([bytes], "chatroom-qr.png", { type: "image/png" });
+
+  const isTouchDevice = window.matchMedia("(pointer: coarse)").matches;
+
+  if (
+    isTouchDevice &&
+    navigator.share &&
+    navigator.canShare &&
+    navigator.canShare({ files: [file] })
+  ) {
+    try {
+      await navigator.share({
+        files: [file],
+      });
+    } catch (error) {
+      if (error.name !== "AbortError") {
+        console.error("圖片分享失敗：", error);
+        alert("無法開啟圖片分享，請重新嘗試");
+      }
+    }
+
+    return;
+  }
+
   const downloadLink = document.createElement("a");
+
   downloadLink.href = imageUrl;
   downloadLink.download = "chatroom-qr.png";
-  downloadLink.click();
-});
 
+  document.body.append(downloadLink);
+  downloadLink.click();
+  downloadLink.remove();
+});
 let currentIndex = 0;
 
 function showSlides() {
