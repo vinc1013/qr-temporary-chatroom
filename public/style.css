@@ -189,4 +189,10 @@ footer {
     flex: 1;
     min-width: 0;
   }
+  .logo a {
+    font-size: 30px;
+  }
+  .navbar a {
+    font-size: 12px;
+  }
 }
